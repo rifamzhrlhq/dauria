@@ -13,8 +13,17 @@ export default {
     theme: {
         extend: {
             fontFamily: {
-                sans: ['Figtree', ...defaultTheme.fontFamily.sans],
+                sans: ['Plus Jakarta Sans', 'Figtree', ...defaultTheme.fontFamily.sans],
             },
+            colors: {
+                dauria: {
+                    cream: '#F7F4ED',
+                    pine: '#2C4937',
+                    sage: '#879387',
+                    rose: '#B78A8A',
+                    blush: '#E5D1D1',
+                }
+            }
         },
     },
 

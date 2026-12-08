@@ -33,7 +33,7 @@ Panduan singkat untuk menjalankan proyek **Dauria** di komputer lokal setelah `g
 
 6. **Generate Application Key**
    php artisan key:generate 
-   
+
 7. **Migrasi Database** (ini buat nanti jadi bisa diabaikan dulu aja yah)
    (Pastikan database `dauria_db` sudah dibuat di MySQL/XAMPP, lalu jalankan)
    php artisan migrate

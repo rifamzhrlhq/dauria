@@ -4,6 +4,8 @@ namespace App\Http\Middleware;
 
 use Illuminate\Http\Request;
 use Inertia\Middleware;
+use App\Models\ManagedAccount;
+use Illuminate\Support\Facades\Auth;
 
 class HandleInertiaRequests extends Middleware
 {
@@ -29,10 +31,26 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        $user = $request->user();
+
+        $consumer = ($user instanceof ManagedAccount && $user->role === 'konsumen')
+            ? $user
+            : ManagedAccount::where('role', 'konsumen')->orderBy('id')->first();
+
         return [
             ...parent::share($request),
             'auth' => [
-                'user' => $request->user(),
+                'user' => $user,
+            ],
+            'consumer' => $consumer ? [
+                'id' => $consumer->id,
+                'name' => $consumer->name,
+                'email' => $consumer->email,
+                'points_balance' => (int) ($consumer->points_balance ?? 0),
+            ] : null,
+            'flash' => [
+                'success' => fn () => $request->session()->get('success'),
+                'error' => fn () => $request->session()->get('error'),
             ],
         ];
     }
