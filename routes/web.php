@@ -1,11 +1,58 @@
 <?php
 
+use App\Http\Controllers\Konsumen\{
+    KonsumenBugReportController, 
+    KonsumenDashboardController, 
+    KonsumenVoucherController, 
+    SortingHubDirectoryController, 
+    TextileSubmissionController
+    };
+use App\Http\Controllers\Admin\{
+    AccountManagementController, 
+    BugReportController, 
+    AdminDashboardController, 
+    MasterDataController, 
+    VoucherController
+    };
+use App\Http\Controllers\AccountSettingController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-Route::get('/', function () {
+Route::redirect('/', '/admin/dashboard');
+
+Route::prefix('konsumen')->name('konsumen.')->group(function () {
+    Route::get('/dashboard', [KonsumenDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/submissions', [TextileSubmissionController::class, 'index'])->name('submissions.index');
+    Route::get('/submissions/create', [TextileSubmissionController::class, 'create'])->name('submissions.create');
+    Route::post('/submissions', [TextileSubmissionController::class, 'store'])->name('submissions.store');
+    Route::patch('/submissions/{submission}/cancel', [TextileSubmissionController::class, 'cancel'])->name('submissions.cancel');
+    Route::get('/submissions/{submission}', [TextileSubmissionController::class, 'show'])->name('submissions.show');
+    Route::get('/vouchers', [KonsumenVoucherController::class, 'index'])->name('vouchers.index');
+    Route::post('/vouchers/{voucher}/redeem', [KonsumenVoucherController::class, 'redeem'])->name('vouchers.redeem');
+    Route::get('/hubs', [SortingHubDirectoryController::class, 'index'])->name('hubs.index');
+    Route::get('/support', [KonsumenBugReportController::class, 'index'])->name('support.index');
+    Route::post('/support', [KonsumenBugReportController::class, 'store'])->name('support.store');
+    Route::get('/account', [AccountSettingController::class, 'editConsumer'])->name('konsumen.account.edit');
+    Route::patch('/account', [AccountSettingController::class, 'updateConsumer'])->name('konsumen.account.update');
+});
+
+Route::prefix('admin')->name('admin.')->group(function() {
+    Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+    Route::resource('accounts', AccountManagementController::class)->only(['index', 'store', 'destroy']);
+    Route::patch('accounts/{account}/toggle-status', [AccountManagementController::class, 'toggleStatus'])->name('accounts.toggle-status');
+    Route::get('master-data', [MasterDataController::class, 'index'])->name('master-data.index');
+    Route::post('categories', [MasterDataController::class, 'store'])->name('categories.store');
+    Route::put('categories/{category}', [MasterDataController::class, 'update'])->name('categories.update');
+    Route::put('parameters', [MasterDataController::class, 'updateParameters'])->name('parameters.update');
+    Route::resource('vouchers', VoucherController::class)->only(['index', 'store', 'update', 'destroy']);
+    Route::resource('bug-reports', BugReportController::class)->only(['index', 'update']);
+    Route::get('/admin/account', [AccountSettingController::class, 'editAdmin'])->name('admin.account.edit');
+    Route::match(['put', 'patch'], '/admin/account', [AccountSettingController::class, 'updateAdmin'])->name('admin.account.update');
+});
+    
+Route::get('/welcome', function () {
     return Inertia::render('Welcome', [
         'canLogin' => Route::has('login'),
         'canRegister' => Route::has('register'),
