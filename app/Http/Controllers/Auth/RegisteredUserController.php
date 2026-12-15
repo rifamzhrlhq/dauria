@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Enums\AccountStatus;
+use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
-use App\Models\User;
+use App\Models\ManagedAccount;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -32,21 +34,26 @@ class RegisteredUserController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|string|lowercase|email|max:255|unique:'.User::class,
+            'name' => 'required|string|max:150',
+            'email' => 'required|string|lowercase|email|max:150|unique:managed_accounts,email',
+            'phone' => 'required|string|max:25|unique:managed_accounts,phone',
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
-        $user = User::create([
+        $account = ManagedAccount::create([
             'name' => $request->name,
             'email' => $request->email,
-            'password' => Hash::make($request->password),
+            'phone' => $request->phone,
+            'password' => $request->password, 
+            'role' => UserRole::CONSUMER,      
+            'status' => AccountStatus::ACTIVE,
+            'email_verified_at' => now(),      
         ]);
 
-        event(new Registered($user));
+        // event(new Registered($account));
 
-        Auth::login($user);
+        // Auth::login($account);
 
-        return redirect(route('dashboard', absolute: false));
+        return redirect()->route('login')->with('status', 'Registrasi berhasil. Silakan masuk dengan akun Anda.');
     }
 }
