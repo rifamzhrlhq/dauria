@@ -14,6 +14,14 @@ use App\Http\Controllers\Admin\{
     MasterDataController, 
     VoucherController
     };
+use App\Http\Controllers\Mitra\{
+    DeliveryVerificationController,
+    MaterialRequestController,
+    MitraComplaintController,
+    MitraDashboardController,
+    TextileCatalogController,
+    WarehouseChatController
+};
 use App\Http\Controllers\AccountSettingController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Foundation\Application;
@@ -72,3 +80,28 @@ Route::middleware('auth')->group(function () {
 });
 
 require __DIR__.'/auth.php';
+
+Route::prefix('mitra')->name('mitra.')->group(function () {
+    Route::get('/dashboard', [MitraDashboardController::class, 'index'])->name('dashboard');
+
+    Route::get('/catalog', [TextileCatalogController::class, 'index'])->name('catalog.index');
+    Route::get('/catalog/{textile}', [TextileCatalogController::class, 'show'])->name('catalog.show');
+
+    Route::get('/requests', [MaterialRequestController::class, 'index'])->name('requests.index');
+    Route::get('/requests/create', [MaterialRequestController::class, 'create'])->name('requests.create');
+    Route::post('/requests', [MaterialRequestController::class, 'store'])->name('requests.store');
+    Route::patch('/requests/{materialRequest}/cancel', [MaterialRequestController::class, 'cancel'])->name('requests.cancel');
+
+    Route::get('/deliveries', [DeliveryVerificationController::class, 'index'])->name('deliveries.index');
+    Route::get('/deliveries/{delivery}', [DeliveryVerificationController::class, 'show'])->name('deliveries.show');
+    Route::patch('/deliveries/{delivery}/verify', [DeliveryVerificationController::class, 'verifyAndUpdateStatus'])->name('deliveries.verify');
+
+    Route::get('/complaints', [MitraComplaintController::class, 'index'])->name('complaints.index');
+    Route::post('/complaints', [MitraComplaintController::class, 'store'])->name('complaints.store');
+
+    Route::get('/chat', [WarehouseChatController::class, 'index'])->name('chat.index');
+    Route::post('/chat', [WarehouseChatController::class, 'store'])->name('chat.store');
+
+    Route::get('/account', [AccountSettingController::class, 'editPartner'])->name('account.edit');
+    Route::patch('/account', [AccountSettingController::class, 'updatePartner'])->name('account.update');
+});
