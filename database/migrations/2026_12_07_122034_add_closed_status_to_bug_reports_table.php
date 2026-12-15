@@ -5,19 +5,17 @@ use Illuminate\Support\Facades\DB;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
-        DB::statement("ALTER TABLE bug_reports MODIFY COLUMN status ENUM('open', 'in_progress', 'resolved', 'closed') NOT NULL DEFAULT 'open'");
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement("ALTER TABLE bug_reports MODIFY COLUMN status ENUM('open', 'in_progress', 'resolved', 'closed') NOT NULL DEFAULT 'open'");
+        }
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
-        DB::statement("ALTER TABLE bug_reports MODIFY COLUMN status ENUM('open', 'in_progress', 'resolved') NOT NULL DEFAULT 'open'");
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement("ALTER TABLE bug_reports MODIFY COLUMN status ENUM('open', 'in_progress', 'resolved', 'rejected') NOT NULL DEFAULT 'open'");
+        }
     }
 };

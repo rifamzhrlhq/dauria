@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\UserRole;
+use App\Models\ManagedAccount;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -20,8 +22,8 @@ class AccountSettingController extends Controller
             return Auth::user();
         }
 
-        $modelClass = class_exists(\App\Models\ManagedAccount::class)
-            ? \App\Models\ManagedAccount::class
+        $modelClass = class_exists(ManagedAccount::class)
+            ? ManagedAccount::class
             : User::class;
 
         if ($type === 'admin') {
@@ -30,6 +32,12 @@ class AccountSettingController extends Controller
                 ->first()
                 ?? $modelClass::where('email', 'like', '%admin%')->first()
                 ?? $modelClass::firstOrFail();
+        }
+
+        if ($type === 'partner') {
+            return $modelClass::where('role', UserRole::MITRA)
+                ->orderBy('id')
+                ->firstOrFail();
         }
 
         return $modelClass::whereIn('role', ['consumer', 'konsumen', 'user'])
@@ -75,6 +83,26 @@ class AccountSettingController extends Controller
         $this->saveAccountProfile($request, $account);
 
         return back()->with('success', 'Setelan akun berhasil diperbarui.');
+    }
+
+    public function editPartner()
+    {
+        return Inertia::render('Mitra/Account/Edit', [
+            'account' => $this->resolveActiveAccount('partner'),
+        ]);
+    }
+
+    public function updatePartner(Request $request)
+    {
+        $account = $this->resolveActiveAccount('partner');
+        $this->saveAccountProfile($request, $account);
+
+        if (Schema::hasColumn($account->getTable(), 'address') && $request->has('address')) {
+            $account->address = $request->input('address');
+            $account->save();
+        }
+
+        return back()->with('success', 'Profil & informasi instansi Mitra berhasil diperbarui.');
     }
 
     public function editAdmin()
