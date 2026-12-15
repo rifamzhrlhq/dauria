@@ -13,22 +13,21 @@ abstract class BaseKonsumenController extends Controller
     {
         $user = $request->user();
 
-        if ($user instanceof ManagedAccount && $user->role === UserRole::KONSUMEN) {
-            return $user;
+        if (! $user) {
+            abort(403, 'Silakan login terlebih dahulu.');
         }
 
-        if ($user && ! empty($user->email)) {
-            $account = ManagedAccount::where('email', $user->email)
-                ->where('role', UserRole::KONSUMEN)
-                ->first();
+        $consumer = ManagedAccount::where('id', $user->id)
+            ->whereIn('role', [
+                UserRole::CONSUMER->value,
+                UserRole::KONSUMEN->value,
+            ])
+            ->first();
 
-            if ($account) {
-                return $account;
-            }
+        if (! $consumer) {
+            abort(403, 'Akun Anda tidak memiliki akses sebagai konsumen.');
         }
 
-        return ManagedAccount::where('role', UserRole::KONSUMEN)
-            ->orderBy('id')
-            ->firstOrFail();
+        return $consumer;
     }
 }
