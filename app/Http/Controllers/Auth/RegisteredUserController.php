@@ -25,6 +25,15 @@ class RegisteredUserController extends Controller
     {
         return Inertia::render('Auth/Register');
     }
+    
+    private function normalizePhone(string $phone): string
+{
+    $digits = preg_replace('/\D+/', '', $phone);
+    if (str_starts_with($digits, '62')) {
+        $digits = '0' . substr($digits, 2);
+    }
+    return $digits;
+}
 
     /**
      * Handle an incoming registration request.
@@ -43,7 +52,7 @@ class RegisteredUserController extends Controller
         $account = ManagedAccount::create([
             'name' => $request->name,
             'email' => $request->email,
-            'phone' => $request->phone,
+            'phone' => $this->normalizePhone($request->phone),
             'password' => $request->password, 
             'role' => UserRole::CONSUMER,      
             'status' => AccountStatus::ACTIVE,

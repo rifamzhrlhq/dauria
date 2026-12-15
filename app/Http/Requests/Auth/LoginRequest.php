@@ -28,11 +28,54 @@ class LoginRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'email' => ['required', 'string', 'email'],
+            'identifier' => [
+                'required',
+                'string',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if (filter_var($value, FILTER_VALIDATE_EMAIL)
+                        || preg_match('/^08[0-9]{8,11}$/', $value)) {
+                        return;
+                    }
+
+                    $fail('Masukkan email atau nomor telepon Indonesia yang valid.');
+                },
+            ],
             'password' => ['required', 'string'],
         ];
     }
 
+    protected function prepareForValidation(): void
+    {
+        $identifier = $this->input('identifier');
+
+        if (is_string($identifier)) {
+            $this->merge([
+                'identifier' => $this->normalizeIdentifier($identifier),
+            ]);
+        }
+    }
+
+    private function normalizeIdentifier(string $identifier): string
+    {
+        $identifier = trim($identifier);
+
+        if (filter_var($identifier, FILTER_VALIDATE_EMAIL)) {
+            return strtolower($identifier);
+        }
+
+        // Normalize only phone strings, so alphabetic input cannot become a phone number.
+        if (! preg_match('/^[+0-9().\s-]+$/', $identifier)) {
+            return $identifier;
+        }
+
+        $digits = preg_replace('/\D+/', '', $identifier) ?? '';
+        if (str_starts_with($digits, '62')) {
+            $digits = '0' . substr($digits, 2);
+        }
+
+        return $digits;
+    }
+    
     /**
      * Attempt to authenticate the request's credentials.
      *
@@ -42,16 +85,23 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
-        if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
+        $identifier = $this->string('identifier')->toString();
+        $field = filter_var($identifier, FILTER_VALIDATE_EMAIL) ? 'email' : 'phone';
+
+        if (! Auth::attempt(
+            [$field => $identifier, 'password' => $this->string('password')->toString()],
+            $this->boolean('remember')
+        )) {
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
-                'email' => trans('auth.failed'),
+                'identifier' => trans('auth.failed'),
             ]);
         }
 
         RateLimiter::clear($this->throttleKey());
     }
+    
 
     /**
      * Ensure the login request is not rate limited.
@@ -69,7 +119,7 @@ class LoginRequest extends FormRequest
         $seconds = RateLimiter::availableIn($this->throttleKey());
 
         throw ValidationException::withMessages([
-            'email' => trans('auth.throttle', [
+            'identifier' => trans('auth.throttle', [
                 'seconds' => $seconds,
                 'minutes' => ceil($seconds / 60),
             ]),
@@ -81,6 +131,8 @@ class LoginRequest extends FormRequest
      */
     public function throttleKey(): string
     {
-        return Str::transliterate(Str::lower($this->string('email')).'|'.$this->ip());
+        return Str::transliterate(
+            Str::lower($this->string('identifier')).'|'.$this->ip()
+        );
     }
 }
