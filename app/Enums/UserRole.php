@@ -44,6 +44,9 @@ enum UserRole: string
             self::STAF_GUDANG,
             self::MITRA,
             self::ADMIN,
+            self::COURIER,
+            self::WAREHOUSE,
+            self::PARTNER,
         ];
     }
 
