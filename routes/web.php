@@ -17,12 +17,36 @@ use App\Http\Controllers\Admin\{
 use App\Http\Controllers\AccountSettingController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Foundation\Application;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-Route::redirect('/', '/admin/dashboard');
 
-Route::prefix('konsumen')->name('konsumen.')->group(function () {
+Route::get('/', function () {
+    if (! Auth::check()) {
+        return redirect()->route('login');
+    }
+
+    $user = Auth::user();
+    $role = $user->role instanceof \App\Enums\UserRole
+        ? $user->role->value
+        : (string) $user->role;
+
+    if ($role === \App\Enums\UserRole::ADMIN->value) {
+        return redirect()->route('admin.dashboard');
+    }
+
+    if (in_array($role, [
+        \App\Enums\UserRole::KONSUMEN->value,
+        \App\Enums\UserRole::CONSUMER->value,
+    ], true)) {
+        return redirect()->route('konsumen.dashboard');
+    }
+
+    return redirect()->route('dashboard');
+})->name('home');
+
+Route::prefix('konsumen')->name('konsumen.')->middleware(['auth', 'role:consumer'])->group(function () {
     Route::get('/dashboard', [KonsumenDashboardController::class, 'index'])->name('dashboard');
     Route::get('/submissions', [TextileSubmissionController::class, 'index'])->name('submissions.index');
     Route::get('/submissions/create', [TextileSubmissionController::class, 'create'])->name('submissions.create');
@@ -38,7 +62,7 @@ Route::prefix('konsumen')->name('konsumen.')->group(function () {
     Route::patch('/account', [AccountSettingController::class, 'updateConsumer'])->name('konsumen.account.update');
 });
 
-Route::prefix('admin')->name('admin.')->group(function() {
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->group(function() {
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
     Route::resource('accounts', AccountManagementController::class)->only(['index', 'store', 'destroy']);
     Route::patch('accounts/{account}/toggle-status', [AccountManagementController::class, 'toggleStatus'])->name('accounts.toggle-status');
@@ -61,9 +85,12 @@ Route::get('/welcome', function () {
     ]);
 });
 
-Route::get('/dashboard', function () {
-    return Inertia::render('Dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+// Route::get('/dashboard', function () {
+//     return Inertia::render('Dashboard');
+// })->middleware('auth')->name('dashboard');
+// // Route::get('/dashboard', function () {
+// //     return Inertia::render('Dashboard');
+// // })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

@@ -14,7 +14,7 @@ class TextileCategory extends Model
     protected function casts(): array
     {
         return [
-            'point_multiplier' => 'float',
+            'points_per_gram' => 'float',
             'is_active' => 'boolean',
         ];
     }

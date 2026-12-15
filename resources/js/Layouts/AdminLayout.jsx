@@ -1,55 +1,105 @@
-import { useState } from 'react';
-import { Link, usePage } from '@inertiajs/react';
-import FlashAlert from '@/Components/Dauria/FlashAlert';
+import { useState } from "react";
+import { Link, usePage, router } from "@inertiajs/react";
+import FlashAlert from "@/Components/Dauria/FlashAlert";
 
 const NAVIGATION = [
     {
-        name: 'Dashboard',
-        href: '/admin/dashboard',
-        match: 'admin.dashboard',
+        name: "Dashboard",
+        href: "/admin/dashboard",
+        match: "admin.dashboard",
         icon: (
-            <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+            <svg
+                className="h-4 w-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth={1.8}
+            >
+                <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"
+                />
             </svg>
         ),
     },
     {
-        name: 'Manajemen Akun',
-        href: '/admin/accounts',
-        match: 'admin.accounts.*',
+        name: "Manajemen Akun",
+        href: "/admin/accounts",
+        match: "admin.accounts.*",
         icon: (
-            <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+            <svg
+                className="h-4 w-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth={1.8}
+            >
+                <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"
+                />
             </svg>
         ),
     },
     {
-        name: 'Master Data & Parameter',
-        href: '/admin/master-data',
-        match: 'admin.master-data.*',
+        name: "Master Data & Parameter",
+        href: "/admin/master-data",
+        match: "admin.master-data.*",
         icon: (
-            <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+            <svg
+                className="h-4 w-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth={1.8}
+            >
+                <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"
+                />
             </svg>
         ),
     },
     {
-        name: 'Katalog Voucher',
-        href: '/admin/vouchers',
-        match: 'admin.vouchers.*',
+        name: "Katalog Voucher",
+        href: "/admin/vouchers",
+        match: "admin.vouchers.*",
         icon: (
-            <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" />
+            <svg
+                className="h-4 w-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth={1.8}
+            >
+                <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"
+                />
             </svg>
         ),
     },
     {
-        name: 'Laporan Bug & Kendala',
-        href: '/admin/bug-reports',
-        match: 'admin.bug-reports.*',
+        name: "Laporan Bug & Kendala",
+        href: "/admin/bug-reports",
+        match: "admin.bug-reports.*",
         icon: (
-            <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            <svg
+                className="h-4 w-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth={1.8}
+            >
+                <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+                />
             </svg>
         ),
     },
@@ -58,6 +108,20 @@ const NAVIGATION = [
 export default function AdminLayout({ title, subtitle, actions, children }) {
     const { url } = usePage();
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+    const [loggingOut, setLoggingOut] = useState(false);
+
+    const handleLogout = () => {
+        if (!window.confirm("Yakin ingin keluar dari akun?")) return;
+
+        router.post(
+            route("logout"),
+            {},
+            {
+                onStart: () => setLoggingOut(true),
+                onFinish: () => setLoggingOut(false),
+            },
+        );
+    };
 
     const isActive = (href) => url.startsWith(href);
 
@@ -74,12 +138,15 @@ export default function AdminLayout({ title, subtitle, actions, children }) {
             {/* Sidebar */}
             <aside
                 className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-gray-100 bg-white transition-transform duration-200 lg:translate-x-0 ${
-                    mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
+                    mobileMenuOpen ? "translate-x-0" : "-translate-x-full"
                 }`}
             >
                 {/* Brand Header */}
                 <div className="flex h-16 items-center justify-between border-b border-gray-100 px-6">
-                    <Link href="/admin/dashboard" className="flex items-center gap-2.5">
+                    <Link
+                        href="/admin/dashboard"
+                        className="flex items-center gap-2.5"
+                    >
                         <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-dauria-pine text-sm font-bold text-white">
                             D
                         </div>
@@ -106,11 +173,17 @@ export default function AdminLayout({ title, subtitle, actions, children }) {
                                 href={item.href}
                                 className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all ${
                                     active
-                                        ? 'bg-dauria-pine text-white shadow-xs'
-                                        : 'text-gray-600 hover:bg-dauria-cream/70 hover:text-dauria-pine'
+                                        ? "bg-dauria-pine text-white shadow-xs"
+                                        : "text-gray-600 hover:bg-dauria-cream/70 hover:text-dauria-pine"
                                 }`}
                             >
-                                <span className={active ? 'text-white' : 'text-dauria-sage'}>
+                                <span
+                                    className={
+                                        active
+                                            ? "text-white"
+                                            : "text-dauria-sage"
+                                    }
+                                >
                                     {item.icon}
                                 </span>
                                 <span>{item.name}</span>
@@ -120,20 +193,34 @@ export default function AdminLayout({ title, subtitle, actions, children }) {
                 </nav>
 
                 <div className="border-t border-gray-100 p-4">
-                    <Link
-                        href="/admin/accounts"
-                        className="flex items-center justify-between rounded-2xl border border-gray-100 bg-dauria-cream/55 px-4 py-3 text-left transition hover:border-dauria-pine/30 hover:bg-dauria-cream"
+                    <button
+                        type="button"
+                        onClick={handleLogout}
+                        disabled={loggingOut}
+                        className="mt-2 flex w-full items-center justify-between rounded-2xl border border-gray-100 bg-white px-4 py-3 text-left transition hover:border-rose-200 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-60"
                     >
                         <div>
                             <div className="text-[11px] font-medium text-dauria-sage">
-                                Preferensi Pengguna
+                                Sesi Akun
                             </div>
-                            <div className="mt-0.5 text-xs font-bold text-dauria-pine">
-                                Setelan Akun
+                            <div className="mt-0.5 text-xs font-bold text-rose-600">
+                                {loggingOut ? "Mengakhiri sesi…" : "Keluar"}
                             </div>
                         </div>
-                        <span className="text-sm font-semibold text-dauria-pine">→</span>
-                    </Link>
+                        <svg
+                            className="h-4 w-4 text-rose-500"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                            strokeWidth={1.8}
+                        >
+                            <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
+                            />
+                        </svg>
+                    </button>
                 </div>
             </aside>
 
@@ -143,11 +230,21 @@ export default function AdminLayout({ title, subtitle, actions, children }) {
                     <div className="flex items-center gap-3">
                         <button
                             type="button"
-                            onClick={() => s}
+                            onClick={() => setMobileMenuOpen(true)}
                             className="rounded-lg border border-gray-200 p-2 text-gray-600 hover:bg-gray-50 lg:hidden"
                         >
-                            <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                            <svg
+                                className="h-5 w-5"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                            >
+                                <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth={2}
+                                    d="M4 6h16M4 12h16M4 18h16"
+                                />
                             </svg>
                         </button>
                         <div>
@@ -169,10 +266,35 @@ export default function AdminLayout({ title, subtitle, actions, children }) {
                                 AD
                             </div>
                             <div className="hidden text-left sm:block">
-                                <p className="text-xs font-semibold text-gray-800">Administrator</p>
-                                <p className="text-[11px] text-dauria-sage">Super Admin</p>
+                                <p className="text-xs font-semibold text-gray-800">
+                                    Administrator
+                                </p>
+                                <p className="text-[11px] text-dauria-sage">
+                                    Super Admin
+                                </p>
                             </div>
                         </div>
+
+                        <button
+                            type="button"
+                            onClick={handleLogout}
+                            title="Keluar"
+                            className="rounded-xl border border-gray-200 p-2 text-gray-500 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-60 lg:hidden"
+                        >
+                            <svg
+                                className="h-4 w-4"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                                strokeWidth={1.8}
+                            >
+                                <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
+                                />
+                            </svg>
+                        </button>
                     </div>
                 </header>
 

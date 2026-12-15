@@ -33,7 +33,25 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('dashboard', absolute: false));
+        $user = $request->user();
+
+        $role = $user->role instanceof \App\Enums\UserRole
+            ? $user->role->value
+            : (string) $user->role;
+
+        if ($role === \App\Enums\UserRole::ADMIN->value) {
+            return redirect()->route('admin.dashboard');
+        }
+
+        if (in_array($role, [
+            \App\Enums\UserRole::KONSUMEN->value,
+            \App\Enums\UserRole::CONSUMER->value,
+        ], true)) {
+            return redirect()->route('konsumen.dashboard');
+        }
+
+        // fallback untuk role lain (kurir, mitra, dll) sementara
+        return redirect()->route('dashboard');
     }
 
     /**
