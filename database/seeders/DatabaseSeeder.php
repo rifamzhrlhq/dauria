@@ -8,9 +8,12 @@ use App\Models\CirculationAnalyticsLog;
 use App\Models\BugReport;
 use App\Models\TextileCategory;
 use App\Models\Voucher;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 
 class DatabaseSeeder extends Seeder
 {
@@ -78,7 +81,10 @@ class DatabaseSeeder extends Seeder
             'is_active' => true
         ]);
 
+        $defaultPassword = Hash::make('password123');
+        $hasPasswordCol = Schema::hasColumn('managed_accounts', 'password');
         $account = [
+            ['account_code' => 'ADM-001', 'name' => 'Admin Dauria', 'phone' => '081200000001', 'email' => 'admin@dauria.id', 'role' => 'admin', 'status' => 'active', 'address' => 'Kantor Pusat Dauria, Bandung', 'points_balance' => 0],
             ['account_code' => 'USR-001', 'name' => 'Aloudya Fathya', 'phone' => '081234567801', 'email' => 'aloudya@dauria.id', 'role' => 'consumer', 'status' => 'active', 'address' => 'Cibiru, Bandung', 'points_balance' => 4500],
             ['account_code' => 'USR-002', 'name' => 'Muhammad Hasan', 'phone' => '081234567802', 'email' => 'hasan@dauria.id', 'role' => 'consumer', 'status' => 'active', 'address' => 'Antapani, Bandung', 'points_balance' => 12800],
             ['account_code' => 'USR-003', 'name' => 'Rifa Mazharul', 'email' => 'rifa@dauria.id', 'phone' => '081234567803', 'role' => 'consumer', 'status' => 'suspended', 'suspended_reason' => 'Pengiriman paket fiktif berulang kali', 'address' => 'Buahbatu, Bandung', 'points_balance' => 200],
@@ -92,7 +98,39 @@ class DatabaseSeeder extends Seeder
         ];
 
         foreach ($account as $acc) {
+            if ($hasPasswordCol) {
+                $acc['password'] = $defaultPassword;
+            }
             ManagedAccount::create($acc);
+        }
+
+        if (Schema::hasTable('users')) {
+            $userPayload = [
+                'name' => 'Admin Dauria',
+                'password' => $defaultPassword,
+            ];
+            if (Schema::hasColumn('users', 'role')) {
+                $userPayload['role'] = 'admin';
+            }
+
+            User::updateOrCreate(
+                ['email' => 'admin@dauria.id'],
+                $userPayload
+            );
+
+            // Akun konsumen default untuk testing login konsumen
+            $consumerPayload = [
+                'name' => 'Aloudya Fathya',
+                'password' => $defaultPassword,
+            ];
+            if (Schema::hasColumn('users', 'role')) {
+                $consumerPayload['role'] = 'consumer';
+            }
+
+            User::updateOrCreate(
+                ['email' => 'aloudya@dauria.id'],
+                $consumerPayload
+            );
         }
 
         Voucher::insert([

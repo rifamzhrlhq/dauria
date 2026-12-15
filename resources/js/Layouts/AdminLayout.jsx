@@ -193,22 +193,6 @@ export default function AdminLayout({ title, subtitle, actions, children }) {
                 </nav>
 
                 <div className="border-t border-gray-100 p-4">
-                    <Link
-                        href="/admin/accounts"
-                        className="flex items-center justify-between rounded-2xl border border-gray-100 bg-dauria-cream/55 px-4 py-3 text-left transition hover:border-dauria-pine/30 hover:bg-dauria-cream"
-                    >
-                        <div>
-                            <div className="text-[11px] font-medium text-dauria-sage">
-                                Preferensi Pengguna
-                            </div>
-                            <div className="mt-0.5 text-xs font-bold text-dauria-pine">
-                                Setelan Akun
-                            </div>
-                        </div>
-                        <span className="text-sm font-semibold text-dauria-pine">
-                            →
-                        </span>
-                    </Link>
                     <button
                         type="button"
                         onClick={handleLogout}

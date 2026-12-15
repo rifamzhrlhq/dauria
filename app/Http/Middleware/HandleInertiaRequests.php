@@ -31,27 +31,20 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
-        $user = $request->user();
+        $activeUser = $request->user();
 
-        $consumer = ($user instanceof ManagedAccount && $user->role === 'konsumen')
-            ? $user
-            : ManagedAccount::where('role', 'konsumen')->orderBy('id')->first();
+        if (!$activeUser && class_exists(\App\Models\ManagedAccount::class)) {
+            $activeUser = \App\Models\ManagedAccount::whereIn('role', ['consumer', 'konsumen'])
+                ->orderBy('id')
+                ->first();
+        }
 
         return [
             ...parent::share($request),
             'auth' => [
-                'user' => $user,
+                'user' => $activeUser,
             ],
-            'consumer' => $consumer ? [
-                'id' => $consumer->id,
-                'name' => $consumer->name,
-                'email' => $consumer->email,
-                'points_balance' => (int) ($consumer->points_balance ?? 0),
-            ] : null,
-            'flash' => [
-                'success' => fn () => $request->session()->get('success'),
-                'error' => fn () => $request->session()->get('error'),
-            ],
+            'consumer' => $activeUser,
         ];
     }
 }

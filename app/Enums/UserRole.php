@@ -44,11 +44,6 @@ enum UserRole: string
             self::STAF_GUDANG,
             self::MITRA,
             self::ADMIN,
-            self::SORTING_HUB => 'Sorting Hub',
-            self::COURIER => 'courier',
-            self::WAREHOUSE => 'warehouse',
-            self::PARTNER => 'partner',
-            self::ADMIN => 'Admin Sistem',
         ];
     }
 
