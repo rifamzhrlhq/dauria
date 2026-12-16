@@ -76,4 +76,9 @@ class ManagedAccount extends Authenticatable
 
         return $this;
     }
+    
+    public function otps(): \Illuminate\Database\Eloquent\Relations\HasMany
+{
+    return $this->hasMany(\App\Models\AccountOtp::class, 'managed_account_id');
+}
 }

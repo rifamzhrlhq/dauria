@@ -51,7 +51,7 @@ Route::get('/', function () {
         return redirect()->route('konsumen.dashboard');
     }
 
-    return redirect()->route('dashboard');
+    return redirect()->route('login');
 })->name('home');
 
 Route::prefix('konsumen')->name('konsumen.')->middleware(['auth', 'role:consumer'])->group(function () {

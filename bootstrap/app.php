@@ -33,7 +33,7 @@ return Application::configure(basePath: dirname(__DIR__))
             ], true)) {
                 return route('konsumen.dashboard');
             }
-            return route('dashboard');
+            return route('login');
         });
 
         $middleware->alias([
