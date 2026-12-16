@@ -53,12 +53,12 @@ class ManagedAccount extends Authenticatable
     {
         return $query
             ->when(
-                ! empty($filters['role']) && $filters['role'] !== 'all',
-                fn (Builder $q) => $q->where('role', $filters['role'])
+                !empty($filters['role']) && $filters['role'] !== 'all',
+                fn(Builder $q) => $q->where('role', $filters['role'])
             )
             ->when(
-                ! empty($filters['search']),
-                fn (Builder $q) => $q->where(function (Builder $sub) use ($filters) {
+                !empty($filters['search']),
+                fn(Builder $q) => $q->where(function (Builder $sub) use ($filters) {
                     $keyword = '%' . $filters['search'] . '%';
                     $sub->where('name', 'like', $keyword)
                         ->orWhere('email', 'like', $keyword);
@@ -68,6 +68,10 @@ class ManagedAccount extends Authenticatable
 
     public function toggleStatus(): self
     {
+        if ($this->status === AccountStatus::PENDING) {
+            return $this; // akun pending hanya aktif lewat verifikasi OTP
+        }
+
         $this->update([
             'status' => $this->status === AccountStatus::ACTIVE
                 ? AccountStatus::SUSPENDED
@@ -76,9 +80,9 @@ class ManagedAccount extends Authenticatable
 
         return $this;
     }
-    
+
     public function otps(): \Illuminate\Database\Eloquent\Relations\HasMany
-{
-    return $this->hasMany(\App\Models\AccountOtp::class, 'managed_account_id');
-}
+    {
+        return $this->hasMany(\App\Models\AccountOtp::class, 'managed_account_id');
+    }
 }

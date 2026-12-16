@@ -10,6 +10,7 @@ use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Auth\VerifyEmailController;
 use App\Http\Controllers\Auth\PasswordResetOtpController;
+use App\Http\Controllers\Auth\RegistrationVerificationController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
@@ -37,6 +38,17 @@ Route::middleware('guest')->group(function () {
         ->name('password.otp.resend');
     Route::post('forgot-password/cancel', [PasswordResetOtpController::class, 'cancelReset'])
         ->name('password.reset.cancel');
+
+    Route::get('register/verify', [RegistrationVerificationController::class, 'show'])
+        ->name('register.verify.show');
+    Route::post('register/verify', [RegistrationVerificationController::class, 'verify'])
+        ->middleware('throttle:10,1')
+        ->name('register.verify.submit');
+    Route::post('register/verify/resend', [RegistrationVerificationController::class, 'resend'])
+        ->middleware('throttle:5,10')
+        ->name('register.verify.resend');
+    Route::post('register/verify/cancel', [RegistrationVerificationController::class, 'cancel'])
+        ->name('register.verify.cancel');
 });
 
 Route::middleware('auth')->group(function () {

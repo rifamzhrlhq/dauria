@@ -27,10 +27,12 @@ return Application::configure(basePath: dirname(__DIR__))
             if ($role === \App\Enums\UserRole::ADMIN->value) {
                 return route('admin.dashboard');
             }
-            if (in_array($role, [
-                \App\Enums\UserRole::KONSUMEN->value,
-                \App\Enums\UserRole::CONSUMER->value,
-            ], true)) {
+            if (
+                in_array($role, [
+                    \App\Enums\UserRole::KONSUMEN->value,
+                    \App\Enums\UserRole::CONSUMER->value,
+                ], true)
+            ) {
                 return route('konsumen.dashboard');
             }
             return route('login');
@@ -38,6 +40,10 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'role' => EnsureRole::class,
+        ]);
+
+        $middleware->web(append: [
+            \App\Http\Middleware\EnsureAccountIsActive::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

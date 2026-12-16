@@ -69,21 +69,10 @@ class PasswordResetOtpController extends Controller
 
         $otpVerified = (bool) $request->session()->get('password_reset.otp_verified', false);
 
-        // Hanya untuk mode pengembangan: tampilkan kode OTP terbaru + tombol salin
-        $devOtp = null;
-        if (app()->environment('local') || config('app.debug')) {
-            $devOtp = $account->otps()
-                ->where('purpose', 'password_reset')
-                ->whereNull('verified_at')
-                ->latest()
-                ->value('code');
-        }
-
         return Inertia::render('Auth/ResetPasswordOtp', [
             'maskedEmail' => $this->maskEmail($account->email),
             'status' => session('status'),
             'otpVerified' => $otpVerified,
-            'devOtp' => $devOtp,
         ]);
     }
 

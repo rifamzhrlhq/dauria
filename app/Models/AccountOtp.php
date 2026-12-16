@@ -8,12 +8,15 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class AccountOtp extends Model
 {
     protected $guarded = ['id'];
+    protected $hidden = ['code', 'code_hash'];
 
     protected function casts(): array
     {
         return [
             'expires_at' => 'datetime',
             'verified_at' => 'datetime',
+            'last_sent_at' => 'datetime',
+            'attempts'     => 'integer',
         ];
     }
 
