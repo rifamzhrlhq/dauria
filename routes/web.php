@@ -22,6 +22,10 @@ use App\Http\Controllers\Mitra\{
     TextileCatalogController,
     WarehouseChatController
 };
+
+use App\Http\Controllers\SortingHub\SortingHubController; 
+use App\Http\Controllers\Gudang\GudangController;
+
 use App\Http\Controllers\AccountSettingController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Foundation\Application;
@@ -132,3 +136,28 @@ Route::prefix('mitra')->name('mitra.')->group(function () {
     Route::get('/account', [AccountSettingController::class, 'editPartner'])->name('account.edit');
     Route::patch('/account', [AccountSettingController::class, 'updatePartner'])->name('account.update');
 });
+
+//Route::middleware(['auth', 'verified'])->group(function () {
+    Route::prefix('sortinghub')->name('sortinghub.')->group(function () {
+        Route::get('/verifikasi', [SortingHubController::class, 'index'])->name('verifikasi');
+        Route::post('/verifikasi/{id}', [SortingHubController::class, 'verifikasiTekstil'])->name('verifikasi.submit');
+        Route::post('/peringatan/{id}', [SortingHubController::class, 'berikanPeringatan'])->name('peringatan.submit');
+        Route::post('/peringatan/{id}/batal', [SortingHubController::class, 'batalkanPeringatan'])->name('peringatan.batal');
+        Route::post('/status/{id}', [SortingHubController::class, 'perbaruiStatus'])->name('status.update');
+        Route::get('/pendataan', function () {
+            return inertia('SortingHub/PendataanTekstil');
+        })->name('pendataan');
+        Route::post('/pendataan/simpan', [SortingHubController::class, 'simpanDataTekstil'])->name('pendataan.simpan');
+    });
+    Route::prefix('gudang')->name('gudang.')->group(function () {
+        Route::get('/stok', [GudangController::class, 'index'])->name('stok.index');
+        Route::post('/stok/{id}', [GudangController::class, 'updateStok'])->name('stok.update');
+        Route::delete('/stok/{id}', [GudangController::class, 'deleteDataTekstil'])->name('stok.delete');
+        Route::get('/permintaan', [GudangController::class, 'lihatFormulirPermintaan'])->name('permintaan.index');
+        Route::get('/permintaan/{permintaanId}/match', [GudangController::class, 'cocokkanKebutuhanTekstil'])->name('permintaan.match');
+        Route::post('/pengiriman/organisir', [GudangController::class, 'organisirPengiriman'])->name('pengiriman.organisir');
+        Route::get('/pengaduan', [GudangController::class, 'lihatPengaduan'])->name('pengaduan.index');
+        Route::post('/pengaduan/verifikasi/{id}', [GudangController::class, 'eksekusiVerifikasiPengaduan'])->name('pengaduan.verifikasi');    
+        Route::post('/chat', [GudangController::class, 'kirimPesanChat'])->name('chat.send');
+    });
+//});
