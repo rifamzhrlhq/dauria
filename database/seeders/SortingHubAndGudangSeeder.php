@@ -106,7 +106,7 @@ class SortingHubAndGudangSeeder extends Seeder
             ]
         );
 
-        // 3. Sample Data Tekstil Inventory (Storage Hub / Gudang - FR-30, FR-37)
+        // 3. Sample Data Tekstil Inventory
         DataTekstil::firstOrCreate(
             ['kode_batch' => 'BATCH-KTN-001'],
             [
@@ -167,7 +167,7 @@ class SortingHubAndGudangSeeder extends Seeder
             ]
         );
 
-        // 4. Sample Permintaan Tekstil (Mitra - FR-28 / UC-30)
+        // 4. Sample Permintaan Tekstil
         $req1 = FormulirPermintaanTekstil::firstOrCreate(
             ['kode_permintaan' => 'REQ-MTR-101'],
             [
@@ -192,7 +192,7 @@ class SortingHubAndGudangSeeder extends Seeder
             ]
         );
 
-        // 5. Sample Pengiriman Tekstil (Logistik - FR-29 / UC-31)
+        // 5. Sample Pengiriman Tekstil
         $shipment = PengirimanTekstil::firstOrCreate(
             ['kode_pengiriman' => 'SHIP-882910'],
             [
@@ -205,7 +205,7 @@ class SortingHubAndGudangSeeder extends Seeder
             ]
         );
 
-        // 6. Sample Form Pengaduan Mitra (Dispute - FR-34, FR-35, FR-36)
+        // 6. Sample Form Pengaduan Mitra
         FormulirPengaduan::firstOrCreate(
             ['pengiriman_id' => $shipment->id],
             [
@@ -217,7 +217,7 @@ class SortingHubAndGudangSeeder extends Seeder
             ]
         );
 
-        // 7. Sample Pesan Komunikasi (Chat - FR-32)
+        // 7. Sample Pesan Komunikasi
         PesanKomunikasi::firstOrCreate(
             ['pesan' => 'Halo Staf Gudang, kami memerlukan 20kg Katun Grade A untuk penyaluran reuse.'],
             [

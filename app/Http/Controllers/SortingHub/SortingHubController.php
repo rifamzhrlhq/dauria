@@ -10,16 +10,17 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Str;
 
 class SortingHubController extends Controller
 {
     /**
-     * Dashboard Utama Verification View 
+     * Menampilkan daftar formulir pendataan konsumen yang masuk ke Sorting Hub.
      */
     public function index(): Response
     {
         $formulirList = FormulirPendataanTekstil::with(['konsumen', 'peringatan'])
-            ->orderBy('created_at', 'desc')
+            ->latest()
             ->get();
 
         return Inertia::render('SortingHub/VerifikasiTekstil', [
@@ -28,27 +29,7 @@ class SortingHubController extends Controller
     }
 
     /**
-     * Halaman Input Data Tekstil Teruji 
-     */
-    public function pendataan(): Response
-    {
-        // Load verified formulirs ready for cataloging
-        $verifiedFormulirs = FormulirPendataanTekstil::with('konsumen')
-            ->where('status_verifikasi', 'diverifikasi')
-            ->orderBy('updated_at', 'desc')
-            ->get();
-
-        // Load existing inventory stock
-        $stokTekstil = DataTekstil::orderBy('created_at', 'desc')->get();
-
-        return Inertia::render('SortingHub/PendataanTekstil', [
-            'verifiedFormulirs' => $verifiedFormulirs,
-            'stokTekstil'       => $stokTekstil,
-        ]);
-    }
-
-    /**
-     * Verifikasi & Penimbangan Fisik 
+     * Memverifikasi kondisi fisik dan berat aktual tekstil dari konsumen.
      */
     public function verifikasiTekstil(Request $request, $id): RedirectResponse
     {
@@ -59,100 +40,106 @@ class SortingHubController extends Controller
 
         $formulir = FormulirPendataanTekstil::findOrFail($id);
         $formulir->update([
-            'berat_aktual'      => $request->input('berat_aktual'),
+            'berat_aktual' => $request->berat_aktual,
             'status_verifikasi' => 'diverifikasi',
-            'status_transaksi'  => 'selesai',
-            'catatan_tambahan'  => $request->input('catatan_tambahan', 'Telah ditimbang dan diverifikasi fisik oleh Sorting Hub.'),
+            'status_transaksi' => 'selesai',
+            'catatan_tambahan' => $request->catatan_tambahan,
         ]);
 
-        return redirect()->back()->with('success', 'Verifikasi dan penimbangan fisik berhasil disimpan.');
+        return redirect()->back()->with('success', 'Tekstil berhasil diverifikasi dan ditimbang.');
     }
 
     /**
-     * Tolak Verifikasi Fisik
-     */
-    public function tolakVerifikasi(Request $request, $id): RedirectResponse
-    {
-        $formulir = FormulirPendataanTekstil::findOrFail($id);
-        $formulir->update([
-            'status_verifikasi' => 'ditolak',
-            'status_transaksi'  => 'dibatalkan',
-            'catatan_tambahan'  => $request->input('alasan_penolakan', 'Verifikasi fisik ditolak oleh petugas Sorting Hub.'),
-        ]);
-
-        return redirect()->back()->with('success', 'Verifikasi tekstil telah ditolak.');
-    }
-
-    /**
-     * Berikan Peringatan Konsumen 
+     * Memberikan peringatan kepada konsumen atas ketidaksesuaian/data fiktif.
      */
     public function berikanPeringatan(Request $request, $id): RedirectResponse
     {
         $request->validate([
-            'alasan_peringatan' => 'required|string|min:5',
+            'alasan_peringatan' => 'required|string|max:255',
         ]);
 
         $formulir = FormulirPendataanTekstil::findOrFail($id);
+
+        PeringatanKonsumen::create([
+            'formulir_id' => $formulir->id,
+            'konsumen_id' => $formulir->konsumen_id,
+            'sorting_hub_id' => auth()->id() ?? 1,
+            'alasan_peringatan' => $request->alasan_peringatan,
+            'is_active' => true,
+        ]);
+
         $formulir->update([
             'status_verifikasi' => 'peringatan',
         ]);
 
-        PeringatanKonsumen::create([
-            'formulir_id'       => $formulir->id,
-            'konsumen_id'       => $formulir->konsumen_id,
-            'sorting_hub_id'    => auth()->id() ?? 1,
-            'alasan_peringatan' => $request->input('alasan_peringatan'),
-            'is_active'          => true,
-        ]);
-
-        return redirect()->back()->with('warning', 'Peringatan berhasil diterbitkan untuk konsumen.');
+        return redirect()->back()->with('success', 'Peringatan berhasil diterbitkan kepada konsumen.');
     }
 
     /**
-     * Batalkan Peringatan Konsumen
+     * Membatalkan peringatan yang telah diterbitkan (Exception E1 di UC-26).
      */
     public function batalkanPeringatan($id): RedirectResponse
     {
         $formulir = FormulirPendataanTekstil::findOrFail($id);
+
+        PeringatanKonsumen::where('formulir_id', $formulir->id)
+            ->update(['is_active' => false]);
+
         $formulir->update([
-            'status_verifikasi' => 'diverifikasi',
+            'status_verifikasi' => 'pending',
         ]);
 
-        PeringatanKonsumen::where('formulir_id', $formulir->id)->update([
-            'is_active' => false,
-        ]);
-
-        return redirect()->back()->with('success', 'Status peringatan konsumen berhasil dibatalkan.');
+        return redirect()->back()->with('success', 'Peringatan berhasil dibatalkan.');
     }
 
     /**
-     * Simpan Spesifikasi Data Tekstil ke Stok 
+     * Memperbarui status formulir pendataan konsumen.
+     */
+    public function perbaruiStatus(Request $request, $id): RedirectResponse
+    {
+        $request->validate([
+            'status_verifikasi' => 'required|in:pending,diverifikasi,peringatan,ditolak',
+            'status_transaksi' => 'required|in:menunggu_kedatangan,dalam_proses,selesai,dibatalkan',
+        ]);
+
+        $formulir = FormulirPendataanTekstil::findOrFail($id);
+        $formulir->update([
+            'status_verifikasi' => $request->status_verifikasi,
+            'status_transaksi' => $request->status_transaksi,
+        ]);
+
+        return redirect()->back()->with('success', 'Status formulir pendataan berhasil diperbarui.');
+    }
+
+    /**
+     * Menginput data tekstil yang telah diverifikasi ke dalam inventaris terpusat.
      */
     public function simpanDataTekstil(Request $request): RedirectResponse
     {
         $request->validate([
             'kategori_material' => 'required|string',
-            'tipe_tekstil'      => 'required|string',
-            'peruntukan'        => 'required|in:reuse,recycle',
-            'grade_kualitas'   => 'required|string',
-            'berat_bersih'      => 'required|numeric|min:0.1',
-            'jumlah_item'       => 'required|integer|min:1',
-            'lokasi_rak_gudang' => 'required|string',
+            'tipe_tekstil' => 'required|string',
+            'peruntukan' => 'required|in:reuse,recycle',
+            'grade_kualitas' => 'required|string',
+            'berat_bersih' => 'required|numeric|min:0.1',
+            'jumlah_item' => 'required|integer|min:1',
+            'lokasi_rak_gudang' => 'nullable|string',
+            'keterangan' => 'nullable|string',
         ]);
 
         DataTekstil::create([
-            'kode_batch'        => 'BATCH-' . strtoupper(substr($request->kategori_material, 0, 3)) . '-' . rand(100, 999),
+            'kode_batch' => 'BATCH-' . strtoupper(Str::random(8)),
             'kategori_material' => $request->kategori_material,
-            'tipe_tekstil'      => $request->tipe_tekstil,
-            'peruntukan'        => $request->peruntukan,
-            'grade_kualitas'   => $request->grade_kualitas,
-            'berat_bersih'      => $request->berat_bersih,
-            'jumlah_item'       => $request->jumlah_item,
+            'tipe_tekstil' => $request->tipe_tekstil,
+            'peruntukan' => $request->peruntukan,
+            'grade_kualitas' => $request->grade_kualitas,
+            'berat_bersih' => $request->berat_bersih,
+            'jumlah_item' => $request->jumlah_item,
             'lokasi_rak_gudang' => $request->lokasi_rak_gudang,
-            'status_stok'       => 'tersedia',
-            'keterangan'        => $request->input('keterangan', 'Tekstil teruji berhasil dimasukkan ke inventaris.'),
+            'status_stok' => 'tersedia',
+            'keterangan' => $request->keterangan,
         ]);
 
-        return redirect()->back()->with('success', 'Data tekstil teruji berhasil didata ke dalam inventaris.');
+        return redirect()->back()->with('success', 'Data tekstil berhasil didata ke dalam inventaris.');
     }
 }

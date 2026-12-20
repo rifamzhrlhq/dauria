@@ -17,7 +17,7 @@ use Illuminate\Support\Str;
 class GudangController extends Controller
 {
     /**
-     * Menampilkan dashboard dan manajemen stok inventaris gudang .
+     * Menampilkan dashboard dan manajemen stok inventaris gudang.
      */
     public function index(): Response
     {
@@ -28,7 +28,7 @@ class GudangController extends Controller
     }
 
     /**
-     * Mengorganisir/memperbarui data stok tekstil .
+     * Mengorganisir/memperbarui data stok tekstil.
      */
     public function updateStok(Request $request, $id): RedirectResponse
     {
@@ -48,7 +48,7 @@ class GudangController extends Controller
     }
 
     /**
-     * Menghapus data stok tekstil dari database .
+     * Menghapus data stok tekstil dari database.
      */
     public function deleteDataTekstil($id): RedirectResponse
     {
@@ -59,7 +59,7 @@ class GudangController extends Controller
     }
 
     /**
-     * Melihat formulir permintaan dari mitra dan mencocokkan.
+     * Melihat formulir permintaan dari mitra dan mencocokkan stok.
      */
     public function lihatFormulirPermintaan(): Response
     {
