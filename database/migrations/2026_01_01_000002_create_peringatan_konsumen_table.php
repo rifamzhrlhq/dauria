@@ -1,13 +1,10 @@
 <?php
-
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration
-{
-    public function up(): void
-    {
+return new class extends Migration {
+    public function up(): void {
         Schema::create('peringatan_konsumen', function (Blueprint $table) {
             $table->id();
             $table->foreignId('formulir_id')->constrained('formulir_pendataan_tekstil')->onDelete('cascade');
@@ -18,9 +15,5 @@ return new class extends Migration
             $table->timestamps();
         });
     }
-
-    public function down(): void
-    {
-        Schema::dropIfExists('peringatan_konsumen');
-    }
+    public function down(): void { Schema::dropIfExists('peringatan_konsumen'); }
 };

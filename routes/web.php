@@ -137,16 +137,16 @@ Route::prefix('mitra')->name('mitra.')->group(function () {
     Route::patch('/account', [AccountSettingController::class, 'updatePartner'])->name('account.update');
 });
 
-//Route::middleware(['auth', 'verified'])->group(function () {
+Route::middleware(['auth', 'verified'])->group(function () {
+
     Route::prefix('sortinghub')->name('sortinghub.')->group(function () {
         Route::get('/verifikasi', [SortingHubController::class, 'index'])->name('verifikasi');
         Route::post('/verifikasi/{id}', [SortingHubController::class, 'verifikasiTekstil'])->name('verifikasi.submit');
         Route::post('/peringatan/{id}', [SortingHubController::class, 'berikanPeringatan'])->name('peringatan.submit');
         Route::post('/peringatan/{id}/batal', [SortingHubController::class, 'batalkanPeringatan'])->name('peringatan.batal');
+        Route::post('/tolak/{id}', [SortingHubController::class, 'tolakVerifikasi'])->name('tolak');
         Route::post('/status/{id}', [SortingHubController::class, 'perbaruiStatus'])->name('status.update');
-        Route::get('/pendataan', function () {
-            return inertia('SortingHub/PendataanTekstil');
-        })->name('pendataan');
+        Route::get('/pendataan', [SortingHubController::class, 'pendataan'])->name('pendataan');
         Route::post('/pendataan/simpan', [SortingHubController::class, 'simpanDataTekstil'])->name('pendataan.simpan');
     });
     Route::prefix('gudang')->name('gudang.')->group(function () {
@@ -157,7 +157,8 @@ Route::prefix('mitra')->name('mitra.')->group(function () {
         Route::get('/permintaan/{permintaanId}/match', [GudangController::class, 'cocokkanKebutuhanTekstil'])->name('permintaan.match');
         Route::post('/pengiriman/organisir', [GudangController::class, 'organisirPengiriman'])->name('pengiriman.organisir');
         Route::get('/pengaduan', [GudangController::class, 'lihatPengaduan'])->name('pengaduan.index');
-        Route::post('/pengaduan/verifikasi/{id}', [GudangController::class, 'eksekusiVerifikasiPengaduan'])->name('pengaduan.verifikasi');    
+        Route::post('/pengaduan/verifikasi/{id}', [GudangController::class, 'eksekusiVerifikasiPengaduan'])->name('pengaduan.verifikasi');
         Route::post('/chat', [GudangController::class, 'kirimPesanChat'])->name('chat.send');
     });
-//});
+
+});

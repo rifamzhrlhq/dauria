@@ -1,18 +1,10 @@
 <?php
-
 namespace App\Http\Requests\SortingHub;
-
 use Illuminate\Foundation\Http\FormRequest;
 
-class SimpanDataTekstilRequest extends FormRequest
-{
-    public function authorize(): bool
-    {
-        return true;
-    }
-
-    public function rules(): array
-    {
+class SimpanDataTekstilRequest extends FormRequest {
+    public function authorize(): bool { return true; }
+    public function rules(): array {
         return [
             'kategori_material' => 'required|string|max:100',
             'tipe_tekstil' => 'required|string|max:100',

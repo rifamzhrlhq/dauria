@@ -61,7 +61,7 @@ class SortingHubController extends Controller
             'status_verifikasi' => 'peringatan',
         ]);
 
-        return redirect()->back()->with('success', 'Peringatan berhasil diterbitkan kepada konsumen.');
+        return redirect()->back()->with('success', 'Peringatan data fiktif berhasil diterbitkan kepada konsumen.');
     }
 
     public function batalkanPeringatan($id): RedirectResponse
@@ -108,6 +108,6 @@ class SortingHubController extends Controller
             'keterangan' => $validated['keterangan'] ?? null,
         ]);
 
-        return redirect()->back()->with('success', 'Data tekstil berhasil didata ke dalam inventaris.');
+        return redirect()->back()->with('success', 'Data tekstil teruji berhasil didata ke dalam inventaris.');
     }
 }
