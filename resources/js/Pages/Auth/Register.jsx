@@ -382,7 +382,7 @@ export default function Register() {
                                     <div className="min-w-0">
                                         <InputLabel
                                             htmlFor="phone"
-                                            value="Nomor Telepon"
+                                            value="Nomor Telepon (WhatsApp)"
                                             className="text-[11px] font-semibold uppercase tracking-wide text-dauria-sage"
                                         />
                                         <div className="relative mt-1.5">
