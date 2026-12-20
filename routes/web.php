@@ -35,27 +35,27 @@ use Inertia\Inertia;
 
 
 Route::get('/', function () {
-    if (! Auth::check()) {
-        return redirect()->route('login');
-    }
+    // if (! Auth::check()) {
+    //     return redirect()->route('sortinghub');
+    // }
 
-    $user = Auth::user();
-    $role = $user->role instanceof \App\Enums\UserRole
-        ? $user->role->value
-        : (string) $user->role;
+    // $user = Auth::user();
+    // $role = $user->role instanceof \App\Enums\UserRole
+    //     ? $user->role->value
+    //     : (string) $user->role;
 
-    if ($role === \App\Enums\UserRole::ADMIN->value) {
-        return redirect()->route('admin.dashboard');
-    }
+    // if ($role === \App\Enums\UserRole::ADMIN->value) {
+    //     return redirect()->route('admin.dashboard');
+    // }
 
-    if (in_array($role, [
-        \App\Enums\UserRole::KONSUMEN->value,
-        \App\Enums\UserRole::CONSUMER->value,
-    ], true)) {
-        return redirect()->route('konsumen.dashboard');
-    }
+    // if (in_array($role, [
+    //     \App\Enums\UserRole::KONSUMEN->value,
+    //     \App\Enums\UserRole::CONSUMER->value,
+    // ], true)) {
+    //     return redirect()->route('konsumen.dashboard');
+    // }
 
-    return redirect()->route('dashboard');
+    return redirect()->route('sortinghub.verifikasi');
 })->name('home');
 
 Route::prefix('konsumen')->name('konsumen.')->middleware(['auth', 'role:consumer'])->group(function () {
@@ -137,7 +137,7 @@ Route::prefix('mitra')->name('mitra.')->group(function () {
     Route::patch('/account', [AccountSettingController::class, 'updatePartner'])->name('account.update');
 });
 
-Route::middleware(['auth', 'verified'])->group(function () {
+// Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::prefix('sortinghub')->name('sortinghub.')->group(function () {
         Route::get('/verifikasi', [SortingHubController::class, 'index'])->name('verifikasi');
@@ -161,4 +161,4 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('/chat', [GudangController::class, 'kirimPesanChat'])->name('chat.send');
     });
 
-});
+// });

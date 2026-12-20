@@ -111,7 +111,7 @@ export default function VerifikasiTekstil({ formulirList }) {
                     </div>
                 </div>
 
-                {/* Right Card: Detail & Verification Panel (as depicted in 2.png, 3.png) */}
+                {/* Right Card: Detail & Verification Panel */}
                 <div className="w-80 bg-white rounded-3xl p-6 shadow-sm border border-slate-100 flex flex-col">
                     {selectedForm ? (
                         <div>
@@ -166,7 +166,7 @@ export default function VerifikasiTekstil({ formulirList }) {
                                         step="0.1"
                                         value={verifikasiForm.data.berat_aktual}
                                         onChange={(e) => verifikasiForm.setData('berat_aktual', e.target.value)}
-                                        className="w-full border-slate-200 rounded-xl text-xs font-semibold p-2.5 focus:ring-[#2D4F43] focus:border-[#2D4F43]"
+                                        className="w-full border-slate-200 text-slate-300 hover:text-slate-600 rounded-xl text-xs font-semibold p-2.5 focus:ring-[#2D4F43] focus:border-[#2D4F43]"
                                         placeholder="0.0"
                                         required
                                     />

@@ -1,93 +1,80 @@
 import React from 'react';
 import { Link, usePage } from '@inertiajs/react';
 
-export default function SortingHubLayout({ children, activeTab = 'dashboard' }) {
-    const { auth, flash } = usePage().props;
+export default function SortingHubLayout({ children, activeTab }) {
+    const { url } = usePage();
+    const currentTab = activeTab || (url.includes('/sortinghub/pendataan') ? 'input' : 'dashboard');
 
     return (
-        <div className="min-h-screen bg-slate-100 flex font-sans antialiased">
-            {/* Sidebar Left - Strictly 2 Tabs */}
-            <aside className="w-64 bg-slate-900 text-slate-300 flex flex-col justify-between shadow-xl flex-shrink-0">
+        <div className="min-h-screen bg-slate-900 text-slate-100 font-sans flex flex-col md:flex-row">
+            {/* Sidebar Left */}
+            <aside className="w-full md:w-64 bg-white border-r border-slate-400 p-4 flex flex-col justify-between shrink-0">
                 <div>
-                    <div className="p-5 border-b border-slate-800 flex items-center justify-between">
-                        <div className="flex items-center space-x-2">
-                            <div className="w-8 h-8 rounded bg-emerald-500 flex items-center justify-center font-black text-slate-950 text-lg">D</div>
-                            <span className="font-extrabold text-xl tracking-wider text-white">DAURIA</span>
+                    {/* App Logo & Title */}
+                    <div className="flex items-center gap-3 px-2 py-3 mb-6 border-b border-slate-800">
+                        <div className="w-9 h-9 rounded-xl bg-dauria-pine flex items-center justify-center font-bold bg-dauria-pine text-lg shadow-lg shadow-emerald-500/20">
+                            D
                         </div>
-                        <span className="text-[10px] bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-bold px-2 py-0.5 rounded">SORTING HUB</span>
+                        <div>
+                            <h1 className="font-bold text-slate-900 text-base tracking-wide leading-tight">Dauria</h1>
+                            <span className="text-xs text-emerald-400 font-medium">Sorting Hub Portal</span>
+                        </div>
                     </div>
 
-                    <div className="px-4 py-6">
-                        <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-3 px-3">MENU UTAMA</div>
-                        <nav className="space-y-1">
-                            {/* Tab 1: Dashboard */}
-                            <Link
-                                href="/sortinghub/verifikasi"
-                                className={`flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-all ${
-                                    activeTab === 'dashboard'
-                                        ? 'bg-emerald-600 text-white shadow-md shadow-emerald-950/40'
-                                        : 'hover:bg-slate-800 hover:text-white text-slate-400'
-                                }`}
-                            >
-                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
-                                </svg>
-                                <span>Dashboard</span>
-                            </Link>
+                    {/* Navigation Links (Only 2 Tabs) */}
+                    <nav className="space-y-1">
+                        <div className="px-3 py-2 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                            Menu Utama
+                        </div>
+                        
+                        {/* Tab 1: Dashboard */}
+                        <Link
+                            href="/sortinghub/verifikasi"
+                            className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-150 ${
+                                currentTab === 'dashboard'
+                                    ? 'bg-dauria-pine text-white shadow-md shadow-emerald-950/40 font-semibold'
+                                    : 'text-slate-700 hover:text-emerald-400 hover:text-slate-10-00'
+                            }`}
+                        >
+                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                            </svg>
+                            <span>Dashboard</span>
+                        </Link>
 
-                            {/* Tab 2: Input Data */}
-                            <Link
-                                href="/sortinghub/pendataan"
-                                className={`flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-all ${
-                                    activeTab === 'input'
-                                        ? 'bg-emerald-600 text-white shadow-md shadow-emerald-950/40'
-                                        : 'hover:bg-slate-800 hover:text-white text-slate-400'
-                                }`}
-                            >
-                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-                                </svg>
-                                <span>Input Data</span>
-                            </Link>
-                        </nav>
-                    </div>
+                        {/* Tab 2: Input Data */}
+                        <Link
+                            href="/sortinghub/pendataan"
+                            className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-150 ${
+                                currentTab === 'input'
+                                    ? 'bg-dauria-pine text-white shadow-md shadow-emerald-950/40 font-semibold'
+                                    : 'text-slate-700 hover:text-emerald-400 hover:text-slate-10-00'
+                            }`}
+                        >
+                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                            </svg>
+                            <span>Input Data</span>
+                        </Link>
+                    </nav>
                 </div>
 
-                <div className="p-4 border-t border-slate-800 flex items-center justify-between bg-slate-950/50">
-                    <div className="flex items-center space-x-3 overflow-hidden">
-                        <div className="w-9 h-9 rounded-full bg-emerald-700 flex items-center justify-center font-bold text-white text-sm flex-shrink-0">
-                            SH
-                        </div>
-                        <div className="truncate">
-                            <p className="text-xs font-bold text-white truncate">{auth?.user?.name || 'SH Rian Hidayat'}</p>
-                            <p className="text-[10px] text-slate-400 truncate">Petugas Sorting Hub</p>
-                        </div>
+                {/* Profile Footer */}
+                <div className="pt-4 mt-6 border-t border-slate-300 flex items-center gap-3 px-2">
+                    <div className="w-9 h-9 rounded-full bg-dauria-pine border border-slate-300 flex items-center justify-center font-bold text-white  text-sm">
+                        SH
+                    </div>
+                    <div className="overflow-hidden">
+                        <p className="text-sm font-semibold text-slate-600 truncate">SH Rian Hidayat</p>
+                        <p className="text-xs text-slate-500 truncate">hub@dauria.com</p>
                     </div>
                 </div>
             </aside>
 
-            <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-                <header className="bg-white border-b border-slate-200 h-16 flex items-center justify-between px-8">
-                    <h1 className="text-lg font-bold text-slate-800">Operational Storage Hub Dashboard</h1>
-                    <div className="flex items-center space-x-4">
-                        <span className="text-xs font-semibold px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full">
-                            Status Server: Aktif
-                        </span>
-                    </div>
-                </header>
-
-                {flash?.success && (
-                    <div className="mx-8 mt-4">
-                        <div className="bg-emerald-50 border border-emerald-300 text-emerald-800 px-4 py-3 rounded-lg text-xs font-semibold shadow-sm">
-                            {flash.success}
-                        </div>
-                    </div>
-                )}
-
-                <main className="flex-1 overflow-y-auto p-8">
-                    {children}
-                </main>
-            </div>
+            {/* Content Area */}
+            <main className="flex-1 p-4 md:p-6 bg-dauria-cream overflow-y-auto">
+                {children}
+            </main>
         </div>
     );
 }
