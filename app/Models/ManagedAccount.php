@@ -4,14 +4,16 @@ namespace App\Models;
 
 use App\Enums\AccountStatus;
 use App\Enums\UserRole;
+use App\Models\AccountOtp;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class ManagedAccount extends Authenticatable
 {
@@ -81,8 +83,31 @@ class ManagedAccount extends Authenticatable
         return $this;
     }
 
-    public function otps(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function otps(): HasMany
     {
-        return $this->hasMany(\App\Models\AccountOtp::class, 'managed_account_id');
+        return $this->hasMany(AccountOtp::class, 'managed_account_id');
+    }
+    
+    public function courierProfile(): HasOne
+    {
+        return $this->hasOne(CourierProfile::class, 'managed_account_id');
+    }
+
+    public function pickupTasks(): HasMany
+    {
+        return $this->hasMany(PickupTask::class, 'courier_id');
+    }
+    
+    public function dashboardRoute(): ?string
+    {
+        $role = $this->role instanceof UserRole ? $this->role->value : (string) $this->role;
+
+        return match ($role) {
+            'admin' => 'admin.dashboard',
+            'konsumen', 'consumer' => 'konsumen.dashboard',
+            'mitra', 'partner' => 'mitra.dashboard',
+            'kurir', 'courier' => 'kurir.dashboard',
+            default => null,
+        };
     }
 }

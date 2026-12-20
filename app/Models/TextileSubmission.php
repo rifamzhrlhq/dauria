@@ -7,6 +7,7 @@ use App\Enums\SubmissionStatus;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use LogicException;
 
@@ -38,6 +39,7 @@ class TextileSubmission extends Model
             'estimated_weight_grams' => 'integer',
             'actual_weight_grams' => 'integer',
             'points_awarded' => 'integer',
+            'pickup_schedule' => 'datetime',
         ];
     }
 
@@ -110,13 +112,23 @@ class TextileSubmission extends Model
      * Aturan BR-SUB-03: Membatalkan pengajuan sebelum dibawa kurir.
      */
     public function cancelByConsumer(): void
-    {
-        if (! $this->status->isCancellable()) {
-            throw new LogicException('Pengajuan yang sudah dalam perjalanan atau selesai tidak dapat dibatalkan.');
-        }
-
-        $this->update([
-            'status' => SubmissionStatus::CANCELLED,
-        ]);
+{
+    if (! $this->status->isCancellable()) {
+        throw new LogicException('Pengajuan yang sudah dalam perjalanan atau selesai tidak dapat dibatalkan.');
     }
+
+    DB::transaction(function () {
+        $this->update(['status' => SubmissionStatus::CANCELLED]);
+
+        // tugas kurir yang masih berjalan ikut dibatalkan
+        PickupTask::where('textile_submission_id', $this->id)
+            ->whereIn('status', ['assigned', 'on_the_way'])
+            ->update([
+                'status' => 'cancelled',
+                'cancelled_at' => now(),
+                'cancel_reason' => 'customer_cancelled',
+                'cancel_note' => 'Dibatalkan oleh konsumen',
+            ]);
+    });
+}
 }
