@@ -11,4 +11,6 @@ Schedule::call(function () {
         ->forceDelete();
 
     AccountOtp::where('expires_at', '<', now()->subDay())->delete();
+    
+    Schedule::command('pickup:assign-pending')->everyMinute();
 })->daily();
