@@ -5,7 +5,7 @@ import StatusBadge from '@/Components/Dauria/StatusBadge';
 
 export default function VouchersIndex({ vouchers = [], redemptions = [] }) {
     const { props } = usePage();
-    const consumer = props.auth?.consumer || props.consumer || {};
+    const consumer = props.auth?.user || {};
     const pointsBalance = Number(consumer.points_balance ?? 0);
     const [activeTab, setActiveTab] = useState('catalog');
 
