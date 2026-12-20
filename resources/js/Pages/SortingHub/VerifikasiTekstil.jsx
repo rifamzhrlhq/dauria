@@ -211,7 +211,7 @@ export default function VerifikasiTekstil({ formulirList }) {
             {warningModal && (
                 <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">
                     <div className="bg-white rounded-3xl shadow-xl p-6 max-w-sm w-full">
-                        <h3 className="text-base font-bold text-slate-900 mb-2">Terbitkan Peringatan (FR-24)</h3>
+                        <h3 className="text-base font-bold text-slate-900 mb-2">Terbitkan Peringatan </h3>
                         <p className="text-xs text-slate-500 mb-4">
                             Peringatan diterbitkan jika terjadi penulisan data fiktif atau berat aktual kurang dari 50% estimasi.
                         </p>

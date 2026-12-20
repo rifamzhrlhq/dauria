@@ -14,7 +14,7 @@ use Illuminate\Http\RedirectResponse;
 class SortingHubController extends Controller
 {
     /**
-     * Dashboard Utama Verification View (FR-23 / UC-25)
+     * Dashboard Utama Verification View 
      */
     public function index(): Response
     {
@@ -28,7 +28,7 @@ class SortingHubController extends Controller
     }
 
     /**
-     * Halaman Input Data Tekstil Teruji (FR-27 / UC-29)
+     * Halaman Input Data Tekstil Teruji 
      */
     public function pendataan(): Response
     {
@@ -48,7 +48,7 @@ class SortingHubController extends Controller
     }
 
     /**
-     * Verifikasi & Penimbangan Fisik (FR-23 / UC-25)
+     * Verifikasi & Penimbangan Fisik 
      */
     public function verifikasiTekstil(Request $request, $id): RedirectResponse
     {
@@ -84,7 +84,7 @@ class SortingHubController extends Controller
     }
 
     /**
-     * Berikan Peringatan Konsumen (FR-24 / UC-26)
+     * Berikan Peringatan Konsumen 
      */
     public function berikanPeringatan(Request $request, $id): RedirectResponse
     {
@@ -126,7 +126,7 @@ class SortingHubController extends Controller
     }
 
     /**
-     * Simpan Spesifikasi Data Tekstil ke Stok (FR-27 / UC-29)
+     * Simpan Spesifikasi Data Tekstil ke Stok 
      */
     public function simpanDataTekstil(Request $request): RedirectResponse
     {

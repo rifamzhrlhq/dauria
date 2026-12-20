@@ -55,7 +55,7 @@ Route::get('/', function () {
     //     return redirect()->route('konsumen.dashboard');
     // }
 
-    return redirect()->route('sortinghub.verifikasi');
+    return redirect()->route('gudang.pengaduan');
 })->name('home');
 
 Route::prefix('konsumen')->name('konsumen.')->middleware(['auth', 'role:consumer'])->group(function () {
@@ -150,13 +150,13 @@ Route::prefix('mitra')->name('mitra.')->group(function () {
         Route::post('/pendataan/simpan', [SortingHubController::class, 'simpanDataTekstil'])->name('pendataan.simpan');
     });
     Route::prefix('gudang')->name('gudang.')->group(function () {
-        Route::get('/stok', [GudangController::class, 'index'])->name('stok.index');
-        Route::post('/stok/{id}', [GudangController::class, 'updateStok'])->name('stok.update');
+        Route::get('/stok', [GudangController::class, 'index'])->name('stok');
+        Route::put('/stok/{id}', [GudangController::class, 'updateStok'])->name('stok.update');
         Route::delete('/stok/{id}', [GudangController::class, 'deleteDataTekstil'])->name('stok.delete');
-        Route::get('/permintaan', [GudangController::class, 'lihatFormulirPermintaan'])->name('permintaan.index');
+        Route::get('/permintaan', [GudangController::class, 'lihatFormulirPermintaan'])->name('permintaan');
         Route::get('/permintaan/{permintaanId}/match', [GudangController::class, 'cocokkanKebutuhanTekstil'])->name('permintaan.match');
         Route::post('/pengiriman/organisir', [GudangController::class, 'organisirPengiriman'])->name('pengiriman.organisir');
-        Route::get('/pengaduan', [GudangController::class, 'lihatPengaduan'])->name('pengaduan.index');
+        Route::get('/pengaduan', [GudangController::class, 'lihatPengaduan'])->name('pengaduan');
         Route::post('/pengaduan/verifikasi/{id}', [GudangController::class, 'eksekusiVerifikasiPengaduan'])->name('pengaduan.verifikasi');
         Route::post('/chat', [GudangController::class, 'kirimPesanChat'])->name('chat.send');
     });
