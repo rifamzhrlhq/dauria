@@ -18,15 +18,15 @@ class MitraModuleSeeder extends Seeder
     public function run(): void
     {
         $mitra = ManagedAccount::firstOrCreate(
-            ['email' => 'mitra@dauria.id'],
+            ['account_code' => 'MTR-001'],
             [
-                'account_code' => 'MTR-001',
-                'name' => 'PT Sirkular Tekstil Nusantara',
-                'phone' => '0812-3456-7890',
+                'email' => 'mitra@ecotekstil.co.id',
+                'name' => 'PT Eco Tekstil Nusantara',
+                'phone' => '0227501122',
                 'role' => UserRole::MITRA,
                 'status' => AccountStatus::ACTIVE,
-                'address' => 'Kawasan Industri Tekstil Kav. 14, Bandung',
-                'password' => Hash::make('password'),
+                'address' => 'Kawasan Industri Rancaekek',
+                'password' => Hash::make('password123'),
             ]
         );
 
