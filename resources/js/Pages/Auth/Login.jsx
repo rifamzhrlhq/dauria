@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import InputError from "@/Components/InputError";
 import InputLabel from "@/Components/InputLabel";
 import TextInput from "@/Components/TextInput";
+import StatusAlert from "@/Components/Dauria/StatusAlert"
 import { Head, Link, useForm } from "@inertiajs/react";
 
 function validateIdentifier(value) {
@@ -176,32 +177,6 @@ export default function Login({ status, canResetPassword }) {
     const inputValid =
         "border-emerald-200 focus:border-emerald-300 focus:ring-emerald-100";
 
-    const [statusMounted, setStatusMounted] = useState(Boolean(status));
-    const [statusVisible, setStatusVisible] = useState(Boolean(status));
-
-    useEffect(() => {
-        if (!status) {
-            setStatusMounted(false);
-            setStatusVisible(false);
-            return;
-        }
-
-        setStatusMounted(true);
-        // beri satu frame agar transisi masuk sempat berjalan dari opacity-0
-        const showTimer = setTimeout(() => setStatusVisible(true), 20);
-        const hideTimer = setTimeout(() => setStatusVisible(false), 4000);
-        const unmountTimer = setTimeout(
-            () => setStatusMounted(false),
-            4000 + 500,
-        );
-
-        return () => {
-            clearTimeout(showTimer);
-            clearTimeout(hideTimer);
-            clearTimeout(unmountTimer);
-        };
-    }, [status]);
-
     return (
         <div className="min-h-screen bg-dauria-cream/70 lg:h-screen lg:overflow-hidden">
             <Head title="Masuk - Dauria" />
@@ -307,42 +282,7 @@ export default function Login({ status, canResetPassword }) {
                                 </h2>
                             </div>
 
-                            {statusMounted && (
-                                <div
-                                    className={`mt-4 flex items-start gap-3 overflow-hidden rounded-xl border border-emerald-200/70 bg-emerald-50/70 p-3 transition-all duration-500 ease-out ${
-                                        statusVisible
-                                            ? "max-h-40 opacity-100"
-                                            : "max-h-0 opacity-0 py-0 border-transparent"
-                                    }`}
-                                >
-                                    <div className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-white">
-                                        <CheckIcon className="h-3 w-3" />
-                                    </div>
-                                    <p className="flex-1 text-sm font-medium leading-relaxed text-emerald-800">
-                                        {status}
-                                    </p>
-                                    <button
-                                        type="button"
-                                        onClick={() => setStatusVisible(false)}
-                                        className="text-emerald-700/70 transition hover:text-emerald-900"
-                                        aria-label="Tutup notifikasi"
-                                    >
-                                        <svg
-                                            className="h-4 w-4"
-                                            fill="none"
-                                            viewBox="0 0 24 24"
-                                            stroke="currentColor"
-                                            strokeWidth={2}
-                                        >
-                                            <path
-                                                strokeLinecap="round"
-                                                strokeLinejoin="round"
-                                                d="M6 18L18 6M6 6l12 12"
-                                            />
-                                        </svg>
-                                    </button>
-                                </div>
-                            )}
+                            <StatusAlert message={status} />
 
                             <form
                                 onSubmit={submit}

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Konsumen;
 
 use App\Enums\DeliveryMethod;
 use App\Enums\SubmissionStatus;
+use App\Services\PickupAssignmentService;
 use App\Http\Requests\Konsumen\StoreTextileSubmissionRequest;
 use App\Models\SortingHub;
 use App\Models\SystemParameter;
@@ -83,6 +84,15 @@ class TextileSubmissionController extends BaseKonsumenController
             'points_awarded' => 0,
             'notes' => $validated['notes'] ?? null,
         ]);
+        
+        // Penugasan kurir otomatis (hanya untuk metode pickup)
+        if ($submission->delivery_method === DeliveryMethod::PICKUP) {
+            try {
+                app(PickupAssignmentService::class)->assign($submission);
+            } catch (\Throwable $e) {
+                report($e); // gagal menugaskan tidak boleh menggagalkan pengajuan konsumen
+            }
+        }
 
         return redirect()
             ->route('konsumen.submissions.index')
