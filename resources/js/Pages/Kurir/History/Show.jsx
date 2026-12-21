@@ -5,7 +5,7 @@ import StatusBadge from "@/Components/Dauria/StatusBadge";
 const fmtDateTime = (iso) =>
     iso ? new Date(iso).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" }) : "-";
 
-export default function HistoryShow({ task, submission, consumer, photos, timeline }) {
+export default function HistoryShow({ task, submission, konsumen, photos, timeline }) {
     return (
         <KurirLayout title="Detail Riwayat" subtitle={submission.code}>
             <Head title={`Riwayat ${submission.code} - Dauria Kurir`} />
@@ -33,8 +33,8 @@ export default function HistoryShow({ task, submission, consumer, photos, timeli
             <div className="grid gap-4 lg:grid-cols-2">
                 <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
                     <p className="text-xs font-semibold uppercase tracking-wide text-dauria-sage">Konsumen</p>
-                    <p className="mt-1 text-sm font-bold text-dauria-pine">{consumer.name}</p>
-                    <p className="mt-0.5 text-xs text-gray-500">{consumer.phone}</p>
+                    <p className="mt-1 text-sm font-bold text-dauria-pine">{konsumen.name}</p>
+                    <p className="mt-0.5 text-xs text-gray-500">{konsumen.phone}</p>
 
                     <div className="mt-4 space-y-2 text-sm">
                         <div>

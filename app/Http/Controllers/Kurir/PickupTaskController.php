@@ -16,19 +16,19 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
+use Illuminate\Support\Facades\Log;
 
 class PickupTaskController extends Controller
 {
-    /** FR-16, FR-17 */
     public function show(Request $request, PickupTask $task): Response
     {
         $this->ensureOwner($request, $task);
 
-        $courier = $request->user();
-        $profile = $courier->courierProfile()->firstOrCreate([]);
+        $kurir = $request->user();
+        $profile = $kurir->courierProfile()->firstOrCreate([]);
 
         $task->load([
-            'submission.consumer:id,name,phone',
+            'submission.konsumen:id,name,phone',
             'submission.category:id,name,points_per_gram',
             'submission.sortingHub:id,name,address,latitude,longitude',
             'photos',
@@ -45,18 +45,16 @@ class PickupTaskController extends Controller
             $requiresPhoto = 'handover';
         }
 
-        // === Map data: semua tugas aktif dalam sesi ini ===
-        $activeTasks = PickupTask::forCourier($courier->id)
+        $activeTasks = PickupTask::forKurir($kurir->id)
             ->active()
             ->whereHas('submission', fn ($q) => $q->whereDate('pickup_schedule', today()))
             ->with([
-                'submission:id,submission_code,consumer_id,pickup_address,pickup_latitude,pickup_longitude,pickup_schedule,estimated_weight_grams,sorting_hub_id',
-                'submission.consumer:id,name',
+                'submission:id,submission_code,konsumen_id,pickup_address,pickup_latitude,pickup_longitude,pickup_schedule,estimated_weight_grams,sorting_hub_id',
+                'submission.konsumen:id,name',
             ])
             ->orderBy('id')
             ->get();
 
-        // Hub tujuan: dari submission; fallback ke hub aktif pertama
         $hub = $task->submission->sortingHub
             ?? \App\Models\SortingHub::where('is_active', true)->first();
 
@@ -71,7 +69,7 @@ class PickupTaskController extends Controller
                 'lat' => (float) $sub->pickup_latitude,
                 'lng' => (float) $sub->pickup_longitude,
                 'address' => $sub->pickup_address,
-                'consumerName' => $sub->consumer?->name,
+                'konsumenName' => $sub->konsumen?->name,
                 'status' => $t->status->value,
                 'statusLabel' => $t->status->label(),
                 'weightKg' => round($sub->estimated_weight_grams / 1000, 1),
@@ -81,7 +79,7 @@ class PickupTaskController extends Controller
         })->filter()->values();
 
         $map = [
-            'courier' => [
+            'kurir' => [
                 'lat' => $profile->last_latitude !== null ? (float) $profile->last_latitude : null,
                 'lng' => $profile->last_longitude !== null ? (float) $profile->last_longitude : null,
                 'hasLocation' => $profile->last_latitude !== null,
@@ -96,7 +94,6 @@ class PickupTaskController extends Controller
             ] : null,
         ];
 
-        // === Navigasi antar tugas (looping) ===
         $taskIds = $activeTasks->pluck('id')->all();
         $currentIndex = array_search($task->id, $taskIds);
         $total = count($taskIds);
@@ -126,7 +123,6 @@ class PickupTaskController extends Controller
             'prevTaskId' => $total > 1 ? $taskIds[$prevIndex] : null,
         ];
 
-        // === Timeline: terbaru dulu ===
         $timeline = $task->statusLogs
             ->sortByDesc('created_at')
             ->values()
@@ -177,9 +173,9 @@ class PickupTaskController extends Controller
                 'categoryName' => $task->submission->category?->name,
                 'sortingHubName' => $task->submission->sortingHub?->name,
             ],
-            'consumer' => [
-                'name' => $task->submission->consumer?->name,
-                'phone' => $task->submission->consumer?->phone,
+            'konsumen' => [
+                'name' => $task->submission->konsumen?->name,
+                'phone' => $task->submission->konsumen?->phone,
             ],
             'photos' => $task->photos->map(fn ($p) => [
                 'id' => $p->id,
@@ -204,7 +200,6 @@ class PickupTaskController extends Controller
         return "{$date} · {$session}";
     }
 
-    /** FR-18 */
     public function advance(Request $request, PickupTask $task): RedirectResponse
     {
         $this->ensureOwner($request, $task);
@@ -220,23 +215,8 @@ class PickupTaskController extends Controller
     return back()->with('success', 'Status tugas berhasil diperbarui.');
 }
 
-    /** FR-19 */
     public function uploadPhoto(Request $request, PickupTask $task): RedirectResponse
     {
-        \Log::info('UPLOAD PHOTO DEBUG', [
-            'hasFile' => $request->hasFile('photo'),
-            'file' => $request->file('photo') ? [
-                'name' => $request->file('photo')->getClientOriginalName(),
-                'size' => $request->file('photo')->getSize(),
-                'error' => $request->file('photo')->getError(),
-                'valid' => $request->file('photo')->isValid(),
-            ] : null,
-            'allFiles' => array_keys($request->allFiles()),
-            'contentType' => $request->header('Content-Type'),
-            'phpUploadError' => $_FILES['photo']['error'] ?? 'not-set',
-            'phpUploadSize' => $_FILES['photo']['size'] ?? 'not-set',
-        ]);   
-    
         $this->ensureOwner($request, $task);
 
         $data = $request->validate([
@@ -282,7 +262,6 @@ class PickupTaskController extends Controller
         $filename = $file->hashName();
         $file->move($targetDir, $filename);
 
-        // Path relatif yang disimpan ke DB (untuk disk 'public')
         $path = 'pickup-photos/' . $task->id . '/' . $filename;
 
         if (! $path) {
@@ -315,7 +294,6 @@ class PickupTaskController extends Controller
         return back()->with('success', 'Foto berhasil diunggah.');
     }
 
-    /** FR-21 */
     public function cancel(Request $request, PickupTask $task): RedirectResponse
     {
         $this->ensureOwner($request, $task);
@@ -339,7 +317,6 @@ class PickupTaskController extends Controller
             ->with('success', 'Tugas penjemputan dibatalkan.');
     }
 
-    /** FR-20 — chat */
     public function sendMessage(Request $request, PickupTask $task): RedirectResponse
     {
         $this->ensureOwner($request, $task);
@@ -357,7 +334,6 @@ class PickupTaskController extends Controller
         return back();
     }
 
-    /** FR-20 — log telepon */
     public function logCall(Request $request, PickupTask $task): RedirectResponse
     {
         $this->ensureOwner($request, $task);
@@ -375,13 +351,14 @@ class PickupTaskController extends Controller
         return back()->with('success', 'Panggilan dicatat.');
     }
 
-    // ---------- helpers ----------
-
     private function ensureOwner(Request $request, PickupTask $task): void
     {
         if ((int) $task->courier_id !== (int) $request->user()->id) {
             abort(403, 'Tugas ini bukan milik Anda.');
         }
+        // if ((int) $task->kurir_id !== (int) $request->user()->id) {
+        //     abort(403, 'Tugas ini bukan milik Anda.');
+        // }
     }
 
     private function computeRoute(PickupTask $task): ?array
@@ -391,8 +368,8 @@ class PickupTaskController extends Controller
             return null;
         }
 
-        $profile = $task->courier?->courierProfile;
-        $hasCourier = $profile
+        $profile = $task->kurir?->courierProfile;
+        $hasKurir = $profile
             && $profile->last_latitude !== null
             && $profile->last_longitude !== null;
 
@@ -404,31 +381,30 @@ class PickupTaskController extends Controller
         $originLat = null;
         $originLng = null;
 
-        if ($hasCourier) {
+        if ($hasKurir) {
             $originLat = (float) $profile->last_latitude;
             $originLng = (float) $profile->last_longitude;
 
             $distance = $this->haversineKm($originLat, $originLng, $destLat, $destLng);
-            // estimasi kota: 25 km/jam rata-rata
             $durationMin = (int) ceil(($distance / 25) * 60);
         }
 
-        $embedUrl = $hasCourier
+        $embedUrl = $hasKurir
             ? "https://maps.google.com/maps?saddr={$originLat},{$originLng}&daddr={$destLat},{$destLng}&output=embed"
             : "https://maps.google.com/maps?q={$destLat},{$destLng}&z=15&output=embed";
 
-        $openUrl = $hasCourier
+        $openUrl = $hasKurir
             ? "https://www.google.com/maps/dir/?api=1&origin={$originLat},{$originLng}&destination={$destLat},{$destLng}&travelmode=two-wheeler"
             : "https://www.google.com/maps/search/?api=1&query={$destLat},{$destLng}";
 
         return [
-            'origin' => $hasCourier ? ['lat' => $originLat, 'lng' => $originLng] : null,
+            'origin' => $hasKurir ? ['lat' => $originLat, 'lng' => $originLng] : null,
             'destination' => ['lat' => $destLat, 'lng' => $destLng],
             'distanceKm' => $distance !== null ? round($distance, 2) : null,
             'durationMin' => $durationMin,
             'embedUrl' => $embedUrl,
             'openUrl' => $openUrl,
-            'hasCourierLocation' => $hasCourier,
+            'hasKurirLocation' => $hasKurir,
         ];
     }
 

@@ -9,11 +9,7 @@ enum UserRole: string
     case KURIR = 'kurir';
     case STAF_GUDANG = 'staf_gudang';
     case MITRA = 'mitra';
-    case CONSUMER = 'consumer';
-    case COURIER = 'courier';
     case SORTING_HUB = 'sorting_hub';
-    case WAREHOUSE = 'warehouse';
-    case PARTNER = 'partner';
 
     public function label(): string
     {
@@ -24,10 +20,6 @@ enum UserRole: string
             self::SORTING_HUB => 'Sorting Hub',
             self::STAF_GUDANG => 'Staf Gudang',
             self::MITRA => 'Mitra',
-            self::CONSUMER => 'consumer',
-            self::COURIER => 'courier',
-            self::WAREHOUSE => 'warehouse',
-            self::PARTNER => 'partner',
         };
     }
 
@@ -44,9 +36,6 @@ enum UserRole: string
             self::STAF_GUDANG,
             self::MITRA,
             self::ADMIN,
-            self::COURIER,
-            self::WAREHOUSE,
-            self::PARTNER,
         ];
     }
 

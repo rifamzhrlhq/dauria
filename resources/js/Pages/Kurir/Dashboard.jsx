@@ -78,17 +78,17 @@ function StatCard({ value, label, onClick }) {
 }
 
 export default function Dashboard({
-    courier,
+    kurir,
     stats,
     groups = [],
     hasActiveTasks = false,
 }) {
-    const [availability, setAvailability] = useState(courier.availability);
+    const [availability, setAvailability] = useState(kurir.availability);
     const tasksRef = useRef(null);
 
     useEffect(() => {
-        setAvailability(courier.availability);
-    }, [courier.availability]);
+        setAvailability(kurir.availability);
+    }, [kurir.availability]);
 
     const online = availability === "available" || availability === "busy";
 
@@ -126,7 +126,7 @@ export default function Dashboard({
             {},
             {
                 preserveScroll: true,
-                onError: () => setAvailability(courier.availability),
+                onError: () => setAvailability(kurir.availability),
             },
         );
     };
@@ -138,7 +138,7 @@ export default function Dashboard({
         });
     };
 
-    const firstName = courier.name?.split(" ")[0] || "Kurir";
+    const firstName = kurir.name?.split(" ")[0] || "Kurir";
 
     return (
         <KurirLayout
@@ -236,7 +236,7 @@ export default function Dashboard({
                                             />
                                         </div>
                                         <h3 className="mt-2 text-sm font-bold text-gray-800">
-                                            {task.consumerName}
+                                            {task.konsumenName}
                                         </h3>
                                         <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-gray-500">
                                             {task.address ||

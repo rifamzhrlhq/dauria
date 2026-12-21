@@ -56,7 +56,7 @@
                                             Kode OTP
                                         </div>
                                         <div
-                                            style="font-size:32px;font-weight:700;letter-spacing:0.35em;color:#2c4937;font-family:'Courier New',Courier,monospace;-webkit-user-select:all;user-select:all;cursor:pointer;">
+                                            style="font-size:32px;font-weight:700;letter-spacing:0.35em;color:#2c4937;font-family:'Kurir New',Kurir,monospace;-webkit-user-select:all;user-select:all;cursor:pointer;">
                                             {{ $code }}</div>
                                         <div style="margin-top:10px;font-size:12px;color:#9ca3af;">
                                             Klik dua kali (atau tekan lama) pada kode untuk menyalin

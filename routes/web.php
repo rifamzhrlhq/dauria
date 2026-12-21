@@ -39,10 +39,18 @@ Route::get('/', function () {
     if (! Auth::check()) {
         return redirect()->route('login');
     }
-    return redirect()->route(Auth::user()->dashboardRoute() ?? 'login');
+
+    $dashboardRoutes = [
+        'konsumen' => 'konsumen.dashboard',
+        'admin' => 'admin.dashboard',
+        'mitra' => 'mitra.dashboard',
+        'kurir' => 'kurir.dashboard',
+    ];
+
+    return redirect()->route($dashboardRoutes[Auth::user()->role] ?? 'login');
 })->name('home');
 
-Route::prefix('konsumen')->name('konsumen.')->middleware(['auth', 'role:consumer'])->group(function () {
+Route::prefix('konsumen')->name('konsumen.')->middleware(['auth', 'role:konsumen'])->group(function () {
     Route::get('/dashboard', [KonsumenDashboardController::class, 'index'])->name('dashboard');
     Route::get('/submissions', [TextileSubmissionController::class, 'index'])->name('submissions.index');
     Route::get('/submissions/create', [TextileSubmissionController::class, 'create'])->name('submissions.create');
@@ -54,8 +62,8 @@ Route::prefix('konsumen')->name('konsumen.')->middleware(['auth', 'role:consumer
     Route::get('/hubs', [SortingHubDirectoryController::class, 'index'])->name('hubs.index');
     Route::get('/support', [KonsumenBugReportController::class, 'index'])->name('support.index');
     Route::post('/support', [KonsumenBugReportController::class, 'store'])->name('support.store');
-    Route::get('/account', [AccountSettingController::class, 'editConsumer'])->name('account.edit');
-    Route::patch('/account', [AccountSettingController::class, 'updateConsumer'])->name('account.update');
+    Route::get('/account', [AccountSettingController::class, 'editKonsumen'])->name('account.edit');
+    Route::patch('/account', [AccountSettingController::class, 'updateKonsumen'])->name('account.update');
 });
 
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->group(function () {
@@ -89,7 +97,7 @@ Route::middleware('auth')->group(function () {
 
 require __DIR__ . '/auth.php';
 
-Route::prefix('mitra')->name('mitra.')->middleware(['auth', 'role:partner'])->group(function () {
+Route::prefix('mitra')->name('mitra.')->middleware(['auth', 'role:mitra'])->group(function () {
     Route::get('/dashboard', [MitraDashboardController::class, 'index'])->name('dashboard');
 
     Route::get('/catalog', [TextileCatalogController::class, 'index'])->name('catalog.index');
@@ -110,11 +118,11 @@ Route::prefix('mitra')->name('mitra.')->middleware(['auth', 'role:partner'])->gr
     Route::get('/chat', [WarehouseChatController::class, 'index'])->name('chat.index');
     Route::post('/chat', [WarehouseChatController::class, 'store'])->name('chat.store');
 
-    Route::get('/account', [AccountSettingController::class, 'editPartner'])->name('account.edit');
-    Route::patch('/account', [AccountSettingController::class, 'updatePartner'])->name('account.update');
+    Route::get('/account', [AccountSettingController::class, 'editMitra'])->name('account.edit');
+    Route::patch('/account', [AccountSettingController::class, 'updateMitra'])->name('account.update');
 });
 
-Route::prefix('kurir')->name('kurir.')->middleware(['auth', 'role:courier'])->group(function () {
+Route::prefix('kurir')->name('kurir.')->middleware(['auth', 'role:kurir'])->group(function () {
     Route::get('/dashboard', [KurirDashboardController::class, 'index'])->name('dashboard');
     Route::patch('/availability', [KurirDashboardController::class, 'toggleAvailability'])->name('availability');
     Route::patch('/location', [KurirDashboardController::class, 'updateLocation'])->name('location');

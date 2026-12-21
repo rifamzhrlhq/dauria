@@ -85,16 +85,16 @@ class DatabaseSeeder extends Seeder
         $hasPasswordCol = Schema::hasColumn('managed_accounts', 'password');
         $account = [
             ['account_code' => 'ADM-001', 'name' => 'Admin Dauria', 'phone' => '081200000001', 'email' => 'admin@dauria.id', 'role' => 'admin', 'status' => 'active', 'address' => 'Kantor Pusat Dauria, Bandung', 'points_balance' => 0],
-            ['account_code' => 'USR-001', 'name' => 'Aloudya Fathya', 'phone' => '081234567801', 'email' => 'aloudya@dauria.id', 'role' => 'consumer', 'status' => 'active', 'address' => 'Cibiru, Bandung', 'points_balance' => 4500],
-            ['account_code' => 'USR-002', 'name' => 'Muhammad Hasan', 'phone' => '081234567802', 'email' => 'hasan@dauria.id', 'role' => 'consumer', 'status' => 'active', 'address' => 'Antapani, Bandung', 'points_balance' => 12800],
-            ['account_code' => 'USR-003', 'name' => 'Rifa Mazharul', 'email' => 'rifa@dauria.id', 'phone' => '081234567803', 'role' => 'consumer', 'status' => 'suspended', 'suspended_reason' => 'Pengiriman paket fiktif berulang kali', 'address' => 'Buahbatu, Bandung', 'points_balance' => 200],
-            ['account_code' => 'USR-004', 'name' => 'Tiara Syahla', 'email' => 'tiara@dauria.id', 'phone' => '081234567804', 'role' => 'consumer', 'status' => 'active', 'address' => 'Dago, Bandung', 'points_balance' => 7600],
-            ['account_code' => 'KUR-001', 'name' => 'Budi Santoso', 'email' => 'budi.kurir@dauria.id', 'phone' => '081234567805', 'role' => 'courier', 'status' => 'active', 'address' => 'Armada Bandung Timur', 'points_balance' => 0],
-            ['account_code' => 'KUR-002', 'name' => 'Dedi Kurniawan', 'email' => 'dedi.kurir@dauria.id', 'phone' => '081234567806', 'role' => 'courier', 'status' => 'active', 'address' => 'Armada Bandung Kota', 'points_balance' => 0],
+            ['account_code' => 'USR-001', 'name' => 'Aloudya Fathya', 'phone' => '081234567801', 'email' => 'aloudya@dauria.id', 'role' => 'konsumen', 'status' => 'active', 'address' => 'Cibiru, Bandung', 'points_balance' => 4500],
+            ['account_code' => 'USR-002', 'name' => 'Muhammad Hasan', 'phone' => '081234567802', 'email' => 'hasan@dauria.id', 'role' => 'konsumen', 'status' => 'active', 'address' => 'Antapani, Bandung', 'points_balance' => 12800],
+            ['account_code' => 'USR-003', 'name' => 'Rifa Mazharul', 'email' => 'rifa@dauria.id', 'phone' => '081234567803', 'role' => 'konsumen', 'status' => 'suspended', 'suspended_reason' => 'Pengiriman paket fiktif berulang kali', 'address' => 'Buahbatu, Bandung', 'points_balance' => 200],
+            ['account_code' => 'USR-004', 'name' => 'Tiara Syahla', 'email' => 'tiara@dauria.id', 'phone' => '081234567804', 'role' => 'konsumen', 'status' => 'active', 'address' => 'Dago, Bandung', 'points_balance' => 7600],
+            ['account_code' => 'KUR-001', 'name' => 'Budi Santoso', 'email' => 'budi.kurir@dauria.id', 'phone' => '081234567805', 'role' => 'kurir', 'status' => 'active', 'address' => 'Armada Bandung Timur', 'points_balance' => 0],
+            ['account_code' => 'KUR-002', 'name' => 'Dedi Kurniawan', 'email' => 'dedi.kurir@dauria.id', 'phone' => '081234567806', 'role' => 'kurir', 'status' => 'active', 'address' => 'Armada Bandung Kota', 'points_balance' => 0],
             ['account_code' => 'HUB-001', 'name' => 'Siti Aminah', 'email' => 'siti.hub@dauria.id', 'phone' => '081234567807', 'role' => 'sorting_hub', 'status' => 'active', 'address' => 'Sorting Hub Gedebage', 'points_balance' => 0],
-            ['account_code' => 'GDG-001', 'name' => 'Andi Pratama', 'email' => 'andi.gudang@dauria.id', 'phone' => '081234567808', 'role' => 'warehouse', 'status' => 'active', 'address' => 'Gudang Pusat Soekarno-Hatta', 'points_balance' => 0],
-            ['account_code' => 'MTR-001', 'name' => 'PT Eco Tekstil Nusantara', 'email' => 'mitra@ecotekstil.co.id', 'phone' => '0227501122', 'role' => 'partner', 'status' => 'active', 'address' => 'Kawasan Industri Rancaekek', 'points_balance' => 0],
-            ['account_code' => 'MTR-002', 'name' => 'Studio Upcycle Kreasi', 'email' => 'halo@upcyclekreasi.id', 'phone' => '0228765432', 'role' => 'partner', 'status' => 'active', 'address' => 'Setiabudi, Bandung', 'points_balance' => 0],
+            ['account_code' => 'GDG-001', 'name' => 'Andi Pratama', 'email' => 'andi.gudang@dauria.id', 'phone' => '081234567808', 'role' => 'staf_gudang', 'status' => 'active', 'address' => 'Gudang Pusat Soekarno-Hatta', 'points_balance' => 0],
+            ['account_code' => 'MTR-001', 'name' => 'PT Eco Tekstil Nusantara', 'email' => 'mitra@ecotekstil.co.id', 'phone' => '0227501122', 'role' => 'mitra', 'status' => 'active', 'address' => 'Kawasan Industri Rancaekek', 'points_balance' => 0],
+            ['account_code' => 'MTR-002', 'name' => 'Studio Upcycle Kreasi', 'email' => 'halo@upcyclekreasi.id', 'phone' => '0228765432', 'role' => 'mitra', 'status' => 'active', 'address' => 'Setiabudi, Bandung', 'points_balance' => 0],
         ];
 
         foreach ($account as $acc) {
@@ -118,18 +118,17 @@ class DatabaseSeeder extends Seeder
                 $userPayload
             );
 
-            // Akun konsumen default untuk testing login konsumen
-            $consumerPayload = [
+            $konsumenPayload = [
                 'name' => 'Aloudya Fathya',
                 'password' => $defaultPassword,
             ];
             if (Schema::hasColumn('users', 'role')) {
-                $consumerPayload['role'] = 'consumer';
+                $konsumenPayload['role'] = 'konsumen';
             }
 
             User::updateOrCreate(
                 ['email' => 'aloudya@dauria.id'],
-                $consumerPayload
+                $konsumenPayload
             );
         }
 
@@ -137,7 +136,7 @@ class DatabaseSeeder extends Seeder
             [
                 'code' => 'VCR-KOPI-20',
                 'title' => 'Diskon 20% Kopi Kenangan',
-                'partner_name' => 'Kopi Kenangan',
+                'mitra_name' => 'Kopi Kenangan',
                 'description' => 'Potongan langsung 20% untuk pembelian minuman ukuran reguler.',
                 'points_required' => 2500,
                 'stock_quota' => 100,
@@ -151,7 +150,7 @@ class DatabaseSeeder extends Seeder
             [
                 'code' => 'VCR-ECOBAG-5K',
                 'title' => 'Gratis Totebag Daur Ulang Dauria',
-                'partner_name' => 'Dauria Merch',
+                'mitra_name' => 'Dauria Merch',
                 'description' => 'Tukarkan poin dengan totebag kanvas eksklusif hasil upcycle.',
                 'points_required' => 5000,
                 'stock_quota' => 50,
@@ -165,7 +164,7 @@ class DatabaseSeeder extends Seeder
             [
                 'code' => 'VCR-EWALLET-10K',
                 'title' => 'Saldo E-Wallet Rp 10.000',
-                'partner_name' => 'GoPay / OVO',
+                'mitra_name' => 'GoPay / OVO',
                 'description' => 'Voucher saldo digital senilai Rp 10.000 ke nomor terdaftar.',
                 'points_required' => 10000,
                 'stock_quota' => 200,
@@ -182,7 +181,7 @@ class DatabaseSeeder extends Seeder
             [
                 'ticket_code' => 'BUG-2026-001',
                 'reporter_id' => 1,
-                'reporter_role' => 'consumer',
+                'reporter_role' => 'konsumen',
                 'title' => 'Peta rute Sorting Hub lambat dimuat di halaman penyaluran',
                 'description' => 'Saat memilih opsi antar mandiri, peta butuh waktu lebih dari 10 detik untuk muncul.',
                 'severity' => 'medium',
@@ -194,7 +193,7 @@ class DatabaseSeeder extends Seeder
             [
                 'ticket_code' => 'BUG-2026-002',
                 'reporter_id' => 5,
-                'reporter_role' => 'courier',
+                'reporter_role' => 'kurir',
                 'title' => 'Tombol konfirmasi pickup tidak merespons saat sinyal lemah',
                 'description' => 'Status penjemputan tidak berubah setelah ditekan di area basement.',
                 'severity' => 'high',
@@ -206,7 +205,7 @@ class DatabaseSeeder extends Seeder
             [
                 'ticket_code' => 'BUG-2026-003',
                 'reporter_id' => 9,
-                'reporter_role' => 'partner',
+                'reporter_role' => 'mitra',
                 'title' => 'Format tanggal pada unduhan manifest distribusi terpotong',
                 'description' => 'Kolom tahun pada tabel manifest mitra terpotong saat dicetak.',
                 'severity' => 'low',
@@ -221,7 +220,7 @@ class DatabaseSeeder extends Seeder
         for ($i = 6; $i >= 0; $i--) {
             $date = Carbon::today()->subDays($i)->toDateString();
             foreach ($categories as $catId) {
-                $collected = rand(15000, 45000); // 15 kg - 45 kg per kategori per hari
+                $collected = rand(15000, 45000);
                 $sorted = (int) ($collected * 0.92);
                 $distributed = (int) ($sorted * 0.85);
 

@@ -15,7 +15,7 @@ class KonsumenVoucherController extends BaseKonsumenController
 {
     public function index(Request $request)
     {
-        $consumer = $this->resolveConsumer($request);
+        $konsumen = $this->resolveKonsumen($request);
         $today = now()->toDateString();
 
         $vouchers = Voucher::where('is_active', true)
@@ -34,19 +34,19 @@ class KonsumenVoucherController extends BaseKonsumenController
                     'id' => $voucher->id,
                     'title' => $voucher->title ?? $voucher->name,
                     'description' => $voucher->description,
-                    'partner_name' => $voucher->partner_name ?? $voucher->partner?->name ?? 'MITRA DAURIA',
+                    'mitra_name' => $voucher->mitra_name ?? $voucher->mitra?->name ?? 'MITRA DAURIA',
                     'points_required' => (int) $voucher->points_required,
                     'stock_quota' => $quota,
                     'quota' => $quota,
                 ];
             });
 
-        $myVouchers = VoucherRedemption::with('voucher')->where('consumer_id', $consumer->id)->latest()->get();
+        $myVouchers = VoucherRedemption::with('voucher')->where('konsumen_id', $konsumen->id)->latest()->get();
         $ownerColumn = $this->getRedemptionOwnerColumn();
 
         $myVouchers = $ownerColumn
             ? VoucherRedemption::with('voucher')
-                ->where($ownerColumn, $consumer->id)
+                ->where($ownerColumn, $konsumen->id)
                 ->latest()
                 ->get()
             : collect();
@@ -56,16 +56,16 @@ class KonsumenVoucherController extends BaseKonsumenController
             'availableVouchers' => $vouchers,
             'myVouchers' => $myVouchers,
             'redemptions' => $myVouchers,
-            'userPoints' => (int) ($consumer->points_balance ?? 0),
+            'userPoints' => (int) ($konsumen->points_balance ?? 0),
         ]);
     }
 
     public function redeem(Request $request, Voucher $voucher): RedirectResponse
     {
-        $consumer = $this->resolveConsumer($request);
+        $konsumen = $this->resolveKonsumen($request);
 
         try {
-            $redemption = VoucherRedemption::redeemVoucher($consumer->id, $voucher->id);
+            $redemption = VoucherRedemption::redeemVoucher($konsumen->id, $voucher->id);
         } catch (LogicException $e) {
             return redirect()->back()->with('error', $e->getMessage());
         }
@@ -78,12 +78,12 @@ class KonsumenVoucherController extends BaseKonsumenController
 
     private function getRedemptionOwnerColumn(): string
     {
-        foreach (['consumer_id', 'managed_account_id', 'user_id'] as $column) {
+        foreach (['konsumen_id', 'managed_account_id', 'user_id'] as $column) {
             if (Schema::hasColumn('voucher_redemptions', $column)) {
                 return $column;
             }
         }
 
-        return 'consumer_id';
+        return 'konsumen_id';
     }
 }

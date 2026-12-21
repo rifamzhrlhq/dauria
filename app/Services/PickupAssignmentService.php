@@ -31,18 +31,18 @@ class PickupAssignmentService
                 return null;
             }
 
-            $courier = $this->pickCourier($sub);
-            if (! $courier) {
+            $kurir = $this->pickKurir($sub);
+            if (! $kurir) {
                 return null;
             }
 
             $task = PickupTask::create([
                 'textile_submission_id' => $sub->id,
-                'courier_id' => $courier->id,
+                'courier_id' => $kurir->id,
                 'status' => PickupStatus::ASSIGNED,
             ]);
             
-            $courier->courierProfile()->firstOrCreate([])->update(['availability' => 'busy']);
+            $kurir->courierProfile()->firstOrCreate([])->update(['availability' => 'busy']);
 
             $task->statusLogs()->create([
                 'from_status' => null,
@@ -51,13 +51,13 @@ class PickupAssignmentService
                 'note' => 'Ditugaskan otomatis oleh sistem',
             ]);
 
-            $sub->update(['status' => SubmissionStatus::COURIER_ASSIGNED]);
+            $sub->update(['status' => SubmissionStatus::KURIR_ASSIGNED]);
 
             return $task;
         });
     }
 
-    private function pickCourier(TextileSubmission $sub): ?ManagedAccount
+    private function pickKurir(TextileSubmission $sub): ?ManagedAccount
     {
         $weightKg = $sub->estimated_weight_grams / 1000;
         $f = fn ($v) => $v === null ? null : (float) $v;
@@ -67,15 +67,15 @@ class PickupAssignmentService
             ->where('status', PickupStatus::CANCELLED)
             ->pluck('courier_id');
 
-        $couriers = ManagedAccount::query()
-            ->whereIn('role', ['kurir', 'courier'])
+        $kurir = ManagedAccount::query()
+            ->whereIn('role', ['kurir'])
             ->where('status', AccountStatus::ACTIVE)
             ->whereNotIn('id', $excluded)
             ->whereHas('courierProfile', fn ($q) => $q->where('availability', 'available'))
             ->with('courierProfile')
             ->get();
 
-        $best = $couriers->map(function ($c) use ($sub, $weightKg, $f) {
+        $best = $kurir->map(function ($c) use ($sub, $weightKg, $f) {
             $p = $c->courierProfile;
             $activeTasks = PickupTask::active()->where('courier_id', $c->id);
 
@@ -101,13 +101,13 @@ class PickupAssignmentService
             );
 
             return [
-                'courier' => $c,
-                'distance' => $distance ?? PHP_FLOAT_MAX, // tanpa lokasi: kalah dari yang berlokasi
+                'kurir' => $c,
+                'distance' => $distance ?? PHP_FLOAT_MAX,
                 'active' => $count,
             ];
         })->filter()->sortBy([['distance', 'asc'], ['active', 'asc']])->first();
 
-        return $best['courier'] ?? null;
+        return $best['kurir'] ?? null;
     }
 
     private function distanceKm(?float $lat1, ?float $lng1, ?float $lat2, ?float $lng2): ?float

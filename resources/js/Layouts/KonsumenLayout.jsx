@@ -105,11 +105,11 @@ export default function KonsumenLayout({ title, subtitle, actions, children }) {
     const { url, props } = usePage();
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-    const consumer = props.auth?.user || {};
-    const pointsBalance = Number(consumer.points_balance ?? 0);
-    const consumerName = consumer.name || "Sahabat Dauria";
+    const konsumen = props.auth?.user || {};
+    const pointsBalance = Number(konsumen.points_balance ?? 0);
+    const konsumenName = konsumen.name || "Sahabat Dauria";
     const initials =
-        consumerName
+        konsumenName
             .split(" ")
             .slice(0, 2)
             .map((n) => n[0])
@@ -269,7 +269,7 @@ export default function KonsumenLayout({ title, subtitle, actions, children }) {
                             </div>
                             <div className="hidden text-left sm:block">
                                 <p className="text-xs font-semibold text-gray-800">
-                                    {consumerName}
+                                    {konsumenName}
                                 </p>
                                 <p className="text-[11px] text-dauria-sage">
                                     Akun Konsumen

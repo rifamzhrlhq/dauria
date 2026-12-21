@@ -15,7 +15,7 @@ class VoucherRedemption extends Model
 {
     protected $fillable = [
         'redemption_code',
-        'consumer_id',
+        'konsumen_id',
         'voucher_id',
         'points_spent',
         'status',
@@ -31,9 +31,9 @@ class VoucherRedemption extends Model
         ];
     }
 
-    public function consumer(): BelongsTo
+    public function konsumen(): BelongsTo
     {
-        return $this->belongsTo(ManagedAccount::class, 'consumer_id');
+        return $this->belongsTo(ManagedAccount::class, 'konsumen_id');
     }
 
     public function voucher(): BelongsTo
@@ -41,9 +41,9 @@ class VoucherRedemption extends Model
         return $this->belongsTo(Voucher::class, 'voucher_id');
     }
 
-    public function scopeForConsumer(Builder $query, int $consumerId): Builder
+    public function scopeForKonsumen(Builder $query, int $konsumenId): Builder
     {
-        return $query->where('consumer_id', $consumerId);
+        return $query->where('konsumen_id', $konsumenId);
     }
 
     public static function generateUniqueCode(): string
@@ -58,11 +58,11 @@ class VoucherRedemption extends Model
     /**
      * Aturan BR-PNT-02 & BR-PNT-03: Penukaran poin menjadi voucher dengan database transaction.
      */
-    public static function redeemVoucher(int $consumerId, int $voucherId): self
+    public static function redeemVoucher(int $konsumenId, int $voucherId): self
     {
-        return DB::transaction(function () use ($consumerId, $voucherId) {
-            /** @var ManagedAccount $consumer */
-            $consumer = ManagedAccount::whereKey($consumerId)->lockForUpdate()->firstOrFail();
+        return DB::transaction(function () use ($konsumenId, $voucherId) {
+            /** @var ManagedAccount $konsumen */
+            $konsumen = ManagedAccount::whereKey($konsumenId)->lockForUpdate()->firstOrFail();
 
             /** @var Voucher $voucher */
             $voucher = Voucher::whereKey($voucherId)->lockForUpdate()->firstOrFail();
@@ -79,11 +79,11 @@ class VoucherRedemption extends Model
                 throw new LogicException('Kuota penukaran voucher ini sudah habis.');
             }
 
-            if ($consumer->points_balance < $voucher->points_required) {
+            if ($konsumen->points_balance < $voucher->points_required) {
                 throw new LogicException('Saldo Dauria Poin Anda tidak mencukupi untuk menukarkan voucher ini.');
             }
 
-            $consumer->decrement('points_balance', $voucher->points_required);
+            $konsumen->decrement('points_balance', $voucher->points_required);
             $voucher->decrement('stock_quota', 1);
 
             if (Schema::hasColumn('vouchers', 'redeemed_count')) {
@@ -92,7 +92,7 @@ class VoucherRedemption extends Model
 
             return self::create([
                 'redemption_code' => self::generateUniqueCode(),
-                'consumer_id' => $consumer->id,
+                'konsumen_id' => $konsumen->id,
                 'voucher_id' => $voucher->id,
                 'points_spent' => $voucher->points_required,
                 'status' => RedemptionStatus::ACTIVE,

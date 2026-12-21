@@ -25,9 +25,9 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $user,
             ],
-            'courierHasActiveTasks' => fn () => $request->user()
-                && $request->user()->role === \App\Enums\UserRole::COURIER
-                ? \App\Models\PickupTask::forCourier($request->user()->id)
+            'kurirHasActiveTasks' => fn () => $request->user()
+                && $request->user()->role === \App\Enums\UserRole::KURIR
+                ? \App\Models\PickupTask::forKurir($request->user()->id)
                     ->active()->scheduledToday()->exists()
                 : false,
             'flash' => [

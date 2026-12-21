@@ -129,7 +129,7 @@ function ReasonCombobox({ reasons, value, onChange, error }) {
 export default function Show({
     task,
     submission,
-    consumer,
+    konsumen,
     photos,
     timeline,
     route,
@@ -248,7 +248,7 @@ export default function Show({
         setCallElapsed(0);
         if (callTimerRef.current) clearInterval(callTimerRef.current);
         callTimerRef.current = setInterval(() => setCallElapsed((s) => s + 1), 1000);
-        if (consumer.phone) window.location.href = `tel:${consumer.phone}`;
+        if (konsumen.phone) window.location.href = `tel:${konsumen.phone}`;
     };
 
     const finishCall = () => {
@@ -386,7 +386,6 @@ export default function Show({
 
             {/* ============ ROW 2: Konsumen (1/2) + Aksi (1/2) ============ */}
             <div className="mb-4 grid gap-4 lg:grid-cols-2">
-                {/* Konsumen */}
                 <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
                     <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
@@ -394,9 +393,9 @@ export default function Show({
                                 Konsumen
                             </p>
                             <h2 className="mt-1 truncate text-base font-bold text-dauria-pine">
-                                {consumer.name}
+                                {konsumen.name}
                             </h2>
-                            <p className="mt-0.5 text-xs text-gray-500">{consumer.phone}</p>
+                            <p className="mt-0.5 text-xs text-gray-500">{konsumen.phone}</p>
                         </div>
                         <div className="flex shrink-0 gap-2">
                             <button
@@ -759,7 +758,7 @@ export default function Show({
             <Modal
                 open={openModal === "chat"}
                 onClose={() => setOpenModal(null)}
-                title={`Chat · ${consumer.name}`}
+                title={`Chat · ${konsumen.name}`}
             >
                 <div className="flex h-72 flex-col">
                     <div className="flex-1 space-y-2 overflow-y-auto rounded-xl border border-gray-100 bg-gray-50 p-3">
@@ -826,7 +825,7 @@ export default function Show({
             >
                 <div className="space-y-4 text-center">
                     <p className="text-sm text-gray-600">Panggil nomor berikut:</p>
-                    <p className="text-xl font-bold text-dauria-pine">{consumer.phone}</p>
+                    <p className="text-xl font-bold text-dauria-pine">{konsumen.phone}</p>
 
                     {callStartedAt && (
                         <p className="text-sm text-dauria-sage">

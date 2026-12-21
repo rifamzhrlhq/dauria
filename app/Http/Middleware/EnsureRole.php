@@ -20,12 +20,11 @@ class EnsureRole
             ? $user->role->value
             : (string) $user?->role;
 
-        // normalisasi alias
         $roleAliases = [
-            'konsumen' => 'consumer',
-            'kurir' => 'courier',
-            'mitra' => 'partner',
-            'staf_gudang' => 'warehouse',
+            'konsumen' => 'konsumen',
+            'kurir' => 'kurir',
+            'mitra' => 'mitra',
+            'staf_gudang' => 'staf_gudang',
         ];
         $role = $roleAliases[$role] ?? $role;
 
