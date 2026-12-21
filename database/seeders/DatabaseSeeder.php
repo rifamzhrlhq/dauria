@@ -20,6 +20,15 @@ class DatabaseSeeder extends Seeder
     use WithoutModelEvents;
     public function run(): void
     {
+        // $this->call([
+        //     // UserSeeder::class, 
+        //     // RoleSeeder::class, 
+        //     // MitraSeeder::class, 
+        //     // KurirSeeder::class,
+        //     // SortingHubAndGudangSeeder::class, 
+        // ]);
+
+
         SystemParameter::insert([
             [
                 'key' => 'min_pickup_weight_grams',
