@@ -11,7 +11,7 @@ const STATUS_FALLBACK = {
     active: { label: "Aktif", color: "emerald" },
     suspended: { label: "Ditangguhkan", color: "rose" },
     pending: { label: "Menunggu", color: "amber" },
-    courier_assigned: { label: "Kurir Ditugaskan", color: "blue" },
+    kurir_assigned: { label: "Kurir Ditugaskan", color: "blue" },
     in_transit: { label: "Dalam Perjalanan", color: "indigo" },
     verified: { label: "Terverifikasi", color: "emerald" },
     rejected: { label: "Ditolak", color: "rose" },

@@ -59,7 +59,7 @@ class KonsumenModuleSeeder extends Seeder
             SortingHub::updateOrCreate(['code' => $hubData['code']], $hubData);
         }
 
-        $consumer = ManagedAccount::updateOrCreate(
+        $konsumen = ManagedAccount::updateOrCreate(
             ['email' => 'konsumen@dauria.id'],
             [
                 'account_code' => 'ACC-KSN-001',
@@ -74,20 +74,20 @@ class KonsumenModuleSeeder extends Seeder
         $secondCategory = TextileCategory::skip(1)->first() ?? $firstCategory;
         $firstHub = SortingHub::first();
 
-        if ($firstCategory && $firstHub && TextileSubmission::where('consumer_id', $consumer->id)->count() === 0) {
+        if ($firstCategory && $firstHub && TextileSubmission::where('konsumen_id', $konsumen->id)->count() === 0) {
             TextileSubmission::create([
-                'consumer_id' => $consumer->id,
+                'konsumen_id' => $konsumen->id,
                 'textile_category_id' => $firstCategory->id,
                 'sorting_hub_id' => $firstHub->id,
                 'delivery_method' => DeliveryMethod::PICKUP,
                 'estimated_weight_grams' => 4500,
                 'pickup_address' => 'Komplek Permata Biru Blok C-12, Cinunuk, Cileunyi',
-                'status' => SubmissionStatus::COURIER_ASSIGNED,
+                'status' => SubmissionStatus::KURIR_ASSIGNED,
                 'notes' => '2 kantong besar pakaian katun layak daur ulang',
             ]);
 
             TextileSubmission::create([
-                'consumer_id' => $consumer->id,
+                'konsumen_id' => $konsumen->id,
                 'textile_category_id' => $secondCategory->id,
                 'sorting_hub_id' => $firstHub->id,
                 'delivery_method' => DeliveryMethod::SELF_DROPOFF,
@@ -100,10 +100,10 @@ class KonsumenModuleSeeder extends Seeder
         }
 
         $firstVoucher = Voucher::where('is_active', true)->first();
-        if ($firstVoucher && VoucherRedemption::where('consumer_id', $consumer->id)->count() === 0) {
+        if ($firstVoucher && VoucherRedemption::where('konsumen_id', $konsumen->id)->count() === 0) {
             VoucherRedemption::create([
                 'redemption_code' => VoucherRedemption::generateUniqueCode(),
-                'consumer_id' => $consumer->id,
+                'konsumen_id' => $konsumen->id,
                 'voucher_id' => $firstVoucher->id,
                 'points_spent' => $firstVoucher->points_required,
                 'status' => RedemptionStatus::ACTIVE,

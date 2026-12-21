@@ -13,35 +13,35 @@ class KonsumenDashboardController extends BaseKonsumenController
 {
     public function index(Request $request): Response
     {
-        $consumer = $this->resolveConsumer($request);
+        $konsumen = $this->resolveKonsumen($request);
 
-        $totalWeightGrams = TextileSubmission::forConsumer($consumer->id)
+        $totalWeightGrams = TextileSubmission::forKonsumen($konsumen->id)
             ->where('status', SubmissionStatus::VERIFIED)
             ->sum('actual_weight_grams');
 
         $stats = [
-            'points_balance' => $consumer->points_balance,
-            'total_submissions' => TextileSubmission::forConsumer($consumer->id)->count(),
+            'points_balance' => $konsumen->points_balance,
+            'total_submissions' => TextileSubmission::forKonsumen($konsumen->id)->count(),
             'verified_weight_kg' => round($totalWeightGrams / 1000, 2),
-            'active_vouchers' => VoucherRedemption::forConsumer($consumer->id)
+            'active_vouchers' => VoucherRedemption::forKonsumen($konsumen->id)
                 ->where('status', 'active')
                 ->count(),
         ];
 
         $activeSubmissions = TextileSubmission::with(['category', 'sortingHub:id,name,city'])
-            ->forConsumer($consumer->id)
+            ->forKonsumen($konsumen->id)
             ->activeTracking()
             ->latest()
             ->get();
 
         $recentSubmissions = TextileSubmission::with(['category', 'sortingHub:id,name,city'])
-            ->forConsumer($consumer->id)
+            ->forKonsumen($konsumen->id)
             ->latest()
             ->limit(5)
             ->get();
 
         return Inertia::render('Konsumen/Dashboard', [
-            'consumer' => $consumer->only(['id', 'account_code', 'name', 'email', 'points_balance']),
+            'konsumen' => $konsumen->only(['id', 'account_code', 'name', 'email', 'points_balance']),
             'stats' => $stats,
             'activeSubmissions' => $activeSubmissions,
             'recentSubmissions' => $recentSubmissions,

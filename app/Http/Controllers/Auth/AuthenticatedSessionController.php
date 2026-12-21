@@ -36,7 +36,6 @@ class AuthenticatedSessionController extends Controller
 
         $user = $request->user();
 
-        // Akun belum diverifikasi: batalkan login, arahkan ke halaman OTP
         if ($user->status === AccountStatus::PENDING) {
             Auth::guard('web')->logout();
             $request->session()->regenerate();
@@ -54,7 +53,6 @@ class AuthenticatedSessionController extends Controller
 
         $route = $user->dashboardRoute();
 
-        // Role tanpa dashboard: jangan biarkan masuk (mencegah redirect loop)
         if (! $route) {
             Auth::guard('web')->logout();
             $request->session()->invalidate();
@@ -81,16 +79,16 @@ class AuthenticatedSessionController extends Controller
             ? $user->role->value
             : (string) $user?->role;
             
-        \Log::info('LOGOUT CHECK', [
-            'user_id' => $user?->id,
-            'role' => $user?->role instanceof \App\Enums\UserRole
-                ? $user->role->value
-                : (string) $user?->role,
-            'active_tasks' => $user ? \App\Models\PickupTask::forCourier($user->id)->active()->count() : null,
-        ]);
+        // \Log::info('LOGOUT CHECK', [
+        //     'user_id' => $user?->id,
+        //     'role' => $user?->role instanceof \App\Enums\UserRole
+        //         ? $user->role->value
+        //         : (string) $user?->role,
+        //     'active_tasks' => $user ? \App\Models\PickupTask::forKurir($user->id)->active()->count() : null,
+        // ]);
 
-        if (in_array($role, ['kurir', 'courier'], true)) {
-            $hasActiveTasks = \App\Models\PickupTask::forCourier($user->id)->active()->exists();
+        if (in_array($role, ['kurir'], true)) {
+            $hasActiveTasks = \App\Models\PickupTask::forKurir($user->id)->active()->exists();
 
             if ($hasActiveTasks) {
                 return back()->with('error', 'Tidak dapat logout saat ada tugas aktif.');

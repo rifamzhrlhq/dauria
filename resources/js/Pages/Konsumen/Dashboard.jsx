@@ -4,12 +4,12 @@ import StatCard from '@/Components/Dauria/StatCard';
 import StatusBadge from '@/Components/Dauria/StatusBadge';
 
 export default function Dashboard({
-    consumer = {},
+    konsumen = {},
     stats = {},
     recentSubmissions = [],
     featuredVouchers = [],
 }) {
-    const pointsBalance = Number(stats.points_balance ?? consumer.points_balance ?? 0);
+    const pointsBalance = Number(stats.points_balance ?? konsumen.points_balance ?? 0);
     const totalWeightKg = Number(
         stats.total_weight_kg ??
             (stats.total_weight_grams != null ? stats.total_weight_grams / 1000 : 0)
@@ -19,7 +19,7 @@ export default function Dashboard({
 
     return (
         <KonsumenLayout
-            title={`Halo, ${consumer.name || 'Sahabat Dauria'}`}
+            title={`Halo, ${konsumen.name || 'Sahabat Dauria'}`}
             subtitle="Pantau dampak daur ulang tekstilmu, lacak penjemputan, dan tukarkan poin hijau."
             actions={
                 <Link
@@ -200,7 +200,7 @@ export default function Dashboard({
                                     <div className="flex items-start justify-between gap-2">
                                         <div>
                                             <span className="text-[11px] font-semibold uppercase tracking-wide text-dauria-sage">
-                                                {voucher.partner_name}
+                                                {voucher.mitra_name}
                                             </span>
                                             <h3 className="text-xs font-bold text-gray-800">
                                                 {voucher.title}

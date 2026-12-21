@@ -24,7 +24,7 @@ function hubIcon() {
     });
 }
 
-function courierIcon() {
+function KurirIcon() {
     return L.divIcon({
         className: "dauria-map-marker",
         html: `<div style="background:#2c4937;color:#fff;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:3px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,.3)">
@@ -42,7 +42,7 @@ function courierIcon() {
 export default function LeafletMap({ map, className = "" }) {
     const containerRef = useRef(null);
     const mapRef = useRef(null);
-    const courierMarkerRef = useRef(null);
+    const kurirMarkerRef = useRef(null);
     const waypointMarkersRef = useRef([]);
     const hubMarkerRef = useRef(null);
     const polylineRef = useRef(null);
@@ -73,7 +73,7 @@ export default function LeafletMap({ map, className = "" }) {
             instance.remove();
             mapRef.current = null;
             waypointMarkersRef.current = [];
-            courierMarkerRef.current = null;
+            kurirMarkerRef.current = null;
             hubMarkerRef.current = null;
             polylineRef.current = null;
         };
@@ -98,7 +98,7 @@ export default function LeafletMap({ map, className = "" }) {
 
             marker.bindPopup(`
                 <div style="min-width:180px;font-family:sans-serif">
-                    <div style="font-weight:700;font-size:13px">${w.consumerName || "Konsumen"}</div>
+                    <div style="font-weight:700;font-size:13px">${w.konsumenName || "Konsumen"}</div>
                     <div style="font-size:11px;color:#666;margin-top:2px">${w.submissionCode}</div>
                     <div style="font-size:12px;margin-top:4px">${w.address || ""}</div>
                     <div style="font-size:11px;color:#666;margin-top:4px">Estimasi: ${w.weightKg} kg</div>
@@ -127,17 +127,17 @@ export default function LeafletMap({ map, className = "" }) {
             bounds.push([map.destination.lat, map.destination.lng]);
         }
 
-        if (map.courier?.hasLocation && !courierMarkerRef.current) {
-            courierMarkerRef.current = L.marker(
-                [map.courier.lat, map.courier.lng],
-                { icon: courierIcon(), zIndexOffset: 1000 }
+        if (map.kurir?.hasLocation && !kurirMarkerRef.current) {
+            kurirMarkerRef.current = L.marker(
+                [map.kurir.lat, map.kurir.lng],
+                { icon: KurirIcon(), zIndexOffset: 1000 }
             ).addTo(instance);
         }
 
         if (polylineRef.current) instance.removeLayer(polylineRef.current);
 
         const points = [];
-        if (map.courier?.hasLocation) points.push([map.courier.lat, map.courier.lng]);
+        if (map.kurir?.hasLocation) points.push([map.kurir.lat, map.kurir.lng]);
         (map.waypoints || []).forEach((w) => {
             if (w.lat != null && w.lng != null) points.push([w.lat, w.lng]);
         });
@@ -166,13 +166,13 @@ export default function LeafletMap({ map, className = "" }) {
                 const { latitude, longitude } = pos.coords;
                 if (!mapRef.current) return;
 
-                if (!courierMarkerRef.current) {
-                    courierMarkerRef.current = L.marker(
+                if (!kurirMarkerRef.current) {
+                    kurirMarkerRef.current = L.marker(
                         [latitude, longitude],
-                        { icon: courierIcon(), zIndexOffset: 1000 }
+                        { icon: KurirIcon(), zIndexOffset: 1000 }
                     ).addTo(mapRef.current);
                 } else {
-                    courierMarkerRef.current.setLatLng([latitude, longitude]);
+                    kurirMarkerRef.current.setLatLng([latitude, longitude]);
                 }
             },
             () => {},

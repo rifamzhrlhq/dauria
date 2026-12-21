@@ -154,7 +154,6 @@ class LoginRequest extends FormRequest
         if (
             in_array($role, [
                 \App\Enums\UserRole::KONSUMEN->value,
-                \App\Enums\UserRole::CONSUMER->value,
             ], true)
         ) {
             return redirect()->route('konsumen.dashboard');

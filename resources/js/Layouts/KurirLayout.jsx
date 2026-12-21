@@ -48,7 +48,7 @@ const NAVIGATION = [
 
 export default function KurirLayout({ title, subtitle, actions, children }) {
     const { url, props } = usePage();
-    const hasActiveTasks = props.courierHasActiveTasks || false;
+    const hasActiveTasks = props.kurirHasActiveTasks || false;
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
     const user = props.auth?.user || {};

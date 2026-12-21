@@ -20,11 +20,11 @@ class TextileSubmissionController extends BaseKonsumenController
 {
     public function index(Request $request): Response
     {
-        $consumer = $this->resolveConsumer($request);
+        $konsumen = $this->resolveKonsumen($request);
         $statusFilter = $request->query('status', 'all');
 
         $submissions = TextileSubmission::with(['category', 'sortingHub:id,name,address,city'])
-            ->forConsumer($consumer->id)
+            ->forKonsumen($konsumen->id)
             ->filterStatus($statusFilter)
             ->latest()
             ->paginate(10)
@@ -41,10 +41,10 @@ class TextileSubmissionController extends BaseKonsumenController
 
     public function create(Request $request): Response
     {
-        $consumer = $this->resolveConsumer($request);
+        $konsumen = $this->resolveKonsumen($request);
 
         return Inertia::render('Konsumen/Submissions/Create', [
-            'consumer' => $consumer->only(['id', 'name', 'points_balance']),
+            'konsumen' => $konsumen->only(['id', 'name', 'points_balance']),
             'categories' => TextileCategory::where('is_active', true)
                 ->orderBy('name', 'asc')
                 ->get(),
@@ -59,7 +59,7 @@ class TextileSubmissionController extends BaseKonsumenController
 
     public function store(StoreTextileSubmissionRequest $request): RedirectResponse
     {
-        $consumer = $this->resolveConsumer($request);
+        $konsumen = $this->resolveKonsumen($request);
         $validated = $request->validated();
 
         $photoPath = null;
@@ -68,7 +68,7 @@ class TextileSubmissionController extends BaseKonsumenController
         }
 
         $submission = TextileSubmission::create([
-            'consumer_id' => $consumer->id,
+            'konsumen_id' => $konsumen->id,
             'textile_category_id' => $validated['textile_category_id'],
             'sorting_hub_id' => $validated['sorting_hub_id'] ?? null,
             'delivery_method' => $validated['delivery_method'],
@@ -101,14 +101,14 @@ class TextileSubmissionController extends BaseKonsumenController
 
     public function cancel(Request $request, TextileSubmission $submission): RedirectResponse
     {
-        $consumer = $this->resolveConsumer($request);
+        $konsumen = $this->resolveKonsumen($request);
 
-        if ($submission->consumer_id !== $consumer->id) {
+        if ($submission->konsumen_id !== $konsumen->id) {
             abort(403, 'Anda tidak memiliki akses ke pengajuan ini.');
         }
 
         try {
-            $submission->cancelByConsumer();
+            $submission->cancelByKonsumen();
         } catch (LogicException $e) {
             return redirect()->back()->with('error', $e->getMessage());
         }
@@ -118,9 +118,9 @@ class TextileSubmissionController extends BaseKonsumenController
 
     public function show(Request $request, TextileSubmission $submission): Response
     {
-        $consumer = $this->resolveConsumer($request);
+        $konsumen = $this->resolveKonsumen($request);
 
-        if ($submission->consumer_id !== $consumer->id) {
+        if ($submission->konsumen_id !== $konsumen->id) {
             abort(403, 'Anda tidak memiliki akses ke pengajuan ini.');
         }
 

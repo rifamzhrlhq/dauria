@@ -16,7 +16,7 @@ class StoreVoucherRequest extends FormRequest
         return [
             'code' => ['required', 'string', 'max:50', 'alpha_dash', 'unique:vouchers,code'],
             'title' => ['required', 'string', 'max:255'],
-            'partner_name' => ['required', 'string', 'max:255'],
+            'mitra_name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'points_required' => ['required', 'integer', 'min:1'],
             'stock_quota' => ['required', 'integer', 'min:0'],

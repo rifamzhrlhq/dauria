@@ -15,7 +15,7 @@ class TextileSubmission extends Model
 {
     protected $fillable = [
         'submission_code',
-        'consumer_id',
+        'konsumen_id',
         'textile_category_id',
         'sorting_hub_id',
         'delivery_method',
@@ -61,9 +61,9 @@ class TextileSubmission extends Model
         return $code;
     }
 
-    public function consumer(): BelongsTo
+    public function konsumen(): BelongsTo
     {
-        return $this->belongsTo(ManagedAccount::class, 'consumer_id');
+        return $this->belongsTo(ManagedAccount::class, 'konsumen_id');
     }
 
     public function category(): BelongsTo
@@ -76,9 +76,9 @@ class TextileSubmission extends Model
         return $this->belongsTo(SortingHub::class, 'sorting_hub_id');
     }
 
-    public function scopeForConsumer(Builder $query, int $consumerId): Builder
+    public function scopeForKonsumen(Builder $query, int $konsumenId): Builder
     {
-        return $query->where('consumer_id', $consumerId);
+        return $query->where('konsumen_id', $konsumenId);
     }
 
     public function scopeActiveTracking(Builder $query): Builder
@@ -111,7 +111,7 @@ class TextileSubmission extends Model
     /**
      * Aturan BR-SUB-03: Membatalkan pengajuan sebelum dibawa kurir.
      */
-    public function cancelByConsumer(): void
+    public function cancelByKonsumen(): void
 {
     if (! $this->status->isCancellable()) {
         throw new LogicException('Pengajuan yang sudah dalam perjalanan atau selesai tidak dapat dibatalkan.');

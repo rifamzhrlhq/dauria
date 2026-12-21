@@ -16,9 +16,9 @@ return new class extends Migration
             $table->foreignId('textile_submission_id')->constrained('textile_submissions')->cascadeOnDelete();
             $table->foreignId('courier_id')->constrained('managed_accounts')->cascadeOnDelete();
             $table->string('status', 20)->default('assigned');
-            $table->dateTime('started_at')->nullable();      // mulai berangkat
-            $table->dateTime('picked_up_at')->nullable();    // barang diterima dari konsumen
-            $table->dateTime('completed_at')->nullable();    // serah terima di hub
+            $table->dateTime('started_at')->nullable();
+            $table->dateTime('picked_up_at')->nullable();
+            $table->dateTime('completed_at')->nullable();
             $table->dateTime('cancelled_at')->nullable();
             $table->string('cancel_reason', 30)->nullable();
             $table->text('cancel_note')->nullable();

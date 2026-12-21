@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Str;
+use App\Models\WarehouseTextile;
 
 class MaterialRequest extends Model
 {
@@ -35,12 +36,12 @@ class MaterialRequest extends Model
         ];
     }
 
-    public function partner(): BelongsTo
+    public function mitra(): BelongsTo
     {
-        return $this->belongsTo(ManagedAccount::class, 'partner_id');
+        return $this->belongsTo(ManagedAccount::class, 'mitra_id');
     }
 
-    public function warehouseTextile(): BelongsTo
+    public function stafGudangTextile(): BelongsTo
     {
         return $this->belongsTo(WarehouseTextile::class, 'warehouse_textile_id');
     }

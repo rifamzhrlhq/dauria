@@ -3,7 +3,7 @@ import { Head, Link, router, useForm } from '@inertiajs/react';
 import AdminLayout from '@/Layouts/AdminLayout';
 import StatusBadge from '@/Components/Dauria/StatusBadge';
 
-export default function VouchersIndex({ vouchers = [], partners = [] }) {
+export default function VouchersIndex({ vouchers = [], mitra = [] }) {
     const [modalMode, setModalMode] = useState(null);
     const [selectedVoucher, setSelectedVoucher] = useState(null);
     const todayStr = new Date().toISOString().split('T')[0];
@@ -11,7 +11,7 @@ export default function VouchersIndex({ vouchers = [], partners = [] }) {
     const { data, setData, post, put, processing, errors, reset, clearErrors } = useForm({
         code: '',
         title: '',
-        partner_name: partners[0]?.name ?? '',
+        mitra_name: mitra[0]?.name ?? '',
         description: '',
         points_required: 500,
         stock_quota: 50,
@@ -26,7 +26,7 @@ export default function VouchersIndex({ vouchers = [], partners = [] }) {
         setData({
             code: voucher.code ?? '',
             title: voucher.title ?? '',
-            partner_name: voucher.partner_name ?? partners[0]?.name ?? '',
+            mitra_name: voucher.mitra_name ?? mitra[0]?.name ?? '',
             description: voucher.description ?? '',
             points_required: voucher.points_required ?? 500,
             stock_quota: voucher.stock_quota ?? voucher.quota ?? 50,
@@ -38,13 +38,13 @@ export default function VouchersIndex({ vouchers = [], partners = [] }) {
     };
 
     const openCreateModal = () => {
-        if (partners.length === 0) return;
+        if (mitra.length === 0) return;
         clearErrors();
         setSelectedVoucher(null);
         setData({
             code: '',
             title: '',
-            partner_name: partners[0]?.name ?? '',
+            mitra_name: mitra[0]?.name ?? '',
             description: '',
             points_required: 500,
             stock_quota: 50,
@@ -88,7 +88,7 @@ export default function VouchersIndex({ vouchers = [], partners = [] }) {
             title="Katalog Voucher Reward"
             subtitle="Kelola penawaran voucher mitra yang dapat ditukarkan menggunakan Dauria Poin."
             actions={
-                partners.length > 0 ? (
+                mitra.length > 0 ? (
                     <button
                         type="button"
                         onClick={openCreateModal}
@@ -108,7 +108,7 @@ export default function VouchersIndex({ vouchers = [], partners = [] }) {
         >
             <Head title="Katalog Voucher - Dauria Admin" />
 
-            {partners.length === 0 && (
+            {mitra.length === 0 && (
                 <div className="mb-5 flex flex-col justify-between gap-3 rounded-2xl border border-[#8A4F4F]/25 bg-[#8A4F4F]/10 p-4 sm:flex-row sm:items-center">
                     <div>
                         <p className="text-xs font-bold text-[#8A4F4F]">
@@ -140,7 +140,7 @@ export default function VouchersIndex({ vouchers = [], partners = [] }) {
                                 <div>
                                     <div className="flex items-center justify-between gap-2">
                                         <span className="rounded-lg bg-[#F3F1EA] px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-dauria-pine">
-                                            {voucher.partner_name || 'Mitra Dauria'}
+                                            {voucher.mitra_name || 'Mitra Dauria'}
                                         </span>
                                         <span
                                             className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
@@ -213,7 +213,7 @@ export default function VouchersIndex({ vouchers = [], partners = [] }) {
                 <div className="rounded-2xl border border-dashed border-gray-200 bg-white p-12 text-center">
                     <p className="text-sm font-semibold text-dauria-pine">Belum ada katalog voucher</p>
                     <p className="mt-1 text-xs text-dauria-sage">
-                        {partners.length > 0
+                        {mitra.length > 0
                             ? 'Klik tombol "+ Terbitkan Voucher" di pojok kanan atas untuk menambahkan reward baru.'
                             : 'Daftarkan akun mitra terlebih dahulu di menu Manajemen Akun sebelum menerbitkan voucher.'}
                     </p>
@@ -269,27 +269,26 @@ export default function VouchersIndex({ vouchers = [], partners = [] }) {
                                 <div>
                                     <label className="block text-xs font-semibold text-gray-700">Mitra Kerja Sama</label>
                                     <select
-                                        value={data.partner_name ?? ''}
-                                        onChange={(e) => setData('partner_name', e.target.value)}
+                                        value={data.mitra_name ?? ''}
+                                        onChange={(e) => setData('mitra_name', e.target.value)}
                                         className="mt-1 w-full rounded-xl border-gray-200 text-xs focus:border-dauria-pine focus:ring-dauria-pine"
                                         required
                                     >
                                         <option value="" disabled>
                                             -- Pilih Mitra Terdaftar --
                                         </option>
-                                        {partners.map((partner) => (
-                                            <option key={partner.id} value={partner.name}>
-                                                {partner.name}
+                                        {mitra.map((m) => (
+                                            <option key={m.id} value={m.name}>
+                                                {m.name}
                                             </option>
                                         ))}
-                                        {/* Fallback jika voucher lama memakai nama mitra yang belum ada di list */}
-                                        {data.partner_name &&
-                                            !partners.some((p) => p.name === data.partner_name) && (
-                                                <option value={data.partner_name}>{data.partner_name}</option>
+                                        {data.mitra_name &&
+                                            !mitra.some((m) => m.name === data.mitra_name) && (
+                                                <option value={data.mitra_name}>{data.mitra_name}</option>
                                             )}
                                     </select>
-                                    {errors.partner_name && (
-                                        <p className="mt-1 text-xs text-[#8A4F4F]">{errors.partner_name}</p>
+                                    {errors.mitra_name && (
+                                        <p className="mt-1 text-xs text-[#8A4F4F]">{errors.mitra_name}</p>
                                     )}
                                 </div>
                             </div>

@@ -15,13 +15,13 @@ class WarehouseChatController extends BaseMitraController
     {
         $mitra = $this->resolveMitra($request);
 
-        WarehouseMessage::where('partner_id', $mitra->id)
-            ->where('sender_role', 'warehouse')
+        WarehouseMessage::where('mitra_id', $mitra->id)
+            ->where('sender_role', 'staf_gudang')
             ->where('is_read', false)
             ->update(['is_read' => true]);
 
         $messages = WarehouseMessage::with('materialRequest')
-            ->where('partner_id', $mitra->id)
+            ->where('mitra_id', $mitra->id)
             ->orderBy('created_at')
             ->get()
             ->map(fn (WarehouseMessage $msg) => [
@@ -36,7 +36,7 @@ class WarehouseChatController extends BaseMitraController
         return Inertia::render('Mitra/Chat/Index', [
             'mitra' => $mitra,
             'messages' => $messages,
-            'requests' => MaterialRequest::where('partner_id', $mitra->id)
+            'requests' => MaterialRequest::where('mitra_id', $mitra->id)
                 ->latest()
                 ->get(['id', 'request_code', 'material_needed']),
         ]);
@@ -52,9 +52,9 @@ class WarehouseChatController extends BaseMitraController
         ]);
 
         WarehouseMessage::create([
-            'partner_id' => $mitra->id,
+            'mitra_id' => $mitra->id,
             'material_request_id' => $validated['material_request_id'] ?? null,
-            'sender_role' => 'partner',
+            'sender_role' => 'mitra',
             'sender_name' => $mitra->name,
             'message' => $validated['message'],
             'is_read' => false,

@@ -51,12 +51,11 @@ export default function DeliveryShow({ delivery }) {
                         </div>
                         <div>
                             <span className="text-dauria-sage">Armada & Rute</span>
-                            <p className="mt-0.5 font-bold text-gray-800">{delivery.courier_name}</p>
+                            <p className="mt-0.5 font-bold text-gray-800">{delivery.kurir_name}</p>
                         </div>
                     </div>
                 </div>
 
-                {/* Form Verifikasi & Pembaruan Status */}
                 <form
                     onSubmit={submit}
                     className="space-y-5 rounded-2xl border border-gray-100 bg-white p-6 shadow-xs"
