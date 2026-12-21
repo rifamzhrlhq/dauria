@@ -16,10 +16,10 @@ class MaterialRequestController extends BaseMitraController
     public function index(Request $request): Response
     {
         $mitra = $this->resolveMitra($request);
-        $tab = $request->query('tab', 'requests'); // 'requests' atau 'reservations'
+        $tab = $request->query('tab', 'requests');
 
-        $items = MaterialRequest::with(['category', 'warehouseTextile', 'delivery'])
-            ->where('partner_id', $mitra->id)
+        $items = MaterialRequest::with(['category', 'stafGudangTextile', 'delivery'])
+            ->where('mitra_id', $mitra->id)
             ->where('is_reservation', $tab === 'reservations')
             ->latest()
             ->paginate(10)
@@ -75,8 +75,8 @@ class MaterialRequestController extends BaseMitraController
         $isReservation = (bool) ($data['is_reservation'] ?? false);
         $matchedStock = null;
 
-        if (! empty($data['warehouse_textile_id'])) {
-            $matchedStock = WarehouseTextile::find($data['warehouse_textile_id']);
+        if (! empty($data['staf_gudang_textile_id'])) {
+            $matchedStock = WarehouseTextile::find($data['staf_gudang_textile_id']);
         } else {
             // Pencocokan kebutuhan otomatis dengan stok gudang
             $matchedStock = WarehouseTextile::where('allocation_type', $data['request_type'])
@@ -85,7 +85,6 @@ class MaterialRequestController extends BaseMitraController
                 ->first();
         }
 
-        // Jika stok tidak tersedia & bukan mode reservasi, arahkan ke konfirmasi reservasi
         if (! $isReservation && (! $matchedStock || ! $matchedStock->isAvailable())) {
             $isReservation = true;
         }
@@ -93,8 +92,8 @@ class MaterialRequestController extends BaseMitraController
         $status = $isReservation ? 'reserved' : ($matchedStock ? 'matched' : 'submitted');
 
         $materialRequest = MaterialRequest::create([
-            'partner_id' => $mitra->id,
-            'warehouse_textile_id' => $matchedStock?->id,
+            'mitra_id' => $mitra->id,
+            'gudang_textile_id' => $matchedStock?->id,
             'textile_category_id' => $data['textile_category_id'] ?? $matchedStock?->textile_category_id,
             'request_type' => $data['request_type'],
             'is_reservation' => $isReservation,
@@ -118,7 +117,7 @@ class MaterialRequestController extends BaseMitraController
     public function cancel(Request $request, MaterialRequest $materialRequest): RedirectResponse
     {
         $mitra = $this->resolveMitra($request);
-        abort_if($materialRequest->partner_id !== $mitra->id, 403);
+        abort_if($materialRequest->mitra_id !== $mitra->id, 403);
 
         if (! in_array($materialRequest->status->value, ['draft', 'submitted', 'validating', 'matched', 'reserved'])) {
             return back()->with('error', 'Permintaan yang sudah diproses gudang tidak dapat dibatalkan.');

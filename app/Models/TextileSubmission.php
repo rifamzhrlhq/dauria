@@ -7,6 +7,7 @@ use App\Enums\SubmissionStatus;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use LogicException;
 
@@ -14,7 +15,7 @@ class TextileSubmission extends Model
 {
     protected $fillable = [
         'submission_code',
-        'consumer_id',
+        'konsumen_id',
         'textile_category_id',
         'sorting_hub_id',
         'delivery_method',
@@ -38,6 +39,7 @@ class TextileSubmission extends Model
             'estimated_weight_grams' => 'integer',
             'actual_weight_grams' => 'integer',
             'points_awarded' => 'integer',
+            'pickup_schedule' => 'datetime',
         ];
     }
 
@@ -59,9 +61,9 @@ class TextileSubmission extends Model
         return $code;
     }
 
-    public function consumer(): BelongsTo
+    public function konsumen(): BelongsTo
     {
-        return $this->belongsTo(ManagedAccount::class, 'consumer_id');
+        return $this->belongsTo(ManagedAccount::class, 'konsumen_id');
     }
 
     public function category(): BelongsTo
@@ -74,9 +76,9 @@ class TextileSubmission extends Model
         return $this->belongsTo(SortingHub::class, 'sorting_hub_id');
     }
 
-    public function scopeForConsumer(Builder $query, int $consumerId): Builder
+    public function scopeForKonsumen(Builder $query, int $konsumenId): Builder
     {
-        return $query->where('consumer_id', $consumerId);
+        return $query->where('konsumen_id', $konsumenId);
     }
 
     public function scopeActiveTracking(Builder $query): Builder
@@ -109,14 +111,24 @@ class TextileSubmission extends Model
     /**
      * Aturan BR-SUB-03: Membatalkan pengajuan sebelum dibawa kurir.
      */
-    public function cancelByConsumer(): void
-    {
-        if (! $this->status->isCancellable()) {
-            throw new LogicException('Pengajuan yang sudah dalam perjalanan atau selesai tidak dapat dibatalkan.');
-        }
-
-        $this->update([
-            'status' => SubmissionStatus::CANCELLED,
-        ]);
+    public function cancelByKonsumen(): void
+{
+    if (! $this->status->isCancellable()) {
+        throw new LogicException('Pengajuan yang sudah dalam perjalanan atau selesai tidak dapat dibatalkan.');
     }
+
+    DB::transaction(function () {
+        $this->update(['status' => SubmissionStatus::CANCELLED]);
+
+        // tugas kurir yang masih berjalan ikut dibatalkan
+        PickupTask::where('textile_submission_id', $this->id)
+            ->whereIn('status', ['assigned', 'on_the_way'])
+            ->update([
+                'status' => 'cancelled',
+                'cancelled_at' => now(),
+                'cancel_reason' => 'customer_cancelled',
+                'cancel_note' => 'Dibatalkan oleh konsumen',
+            ]);
+    });
+}
 }

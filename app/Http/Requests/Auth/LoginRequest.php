@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Enums\AccountStatus;
+use App\Services\OtpService;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -9,6 +11,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Http\RedirectResponse;
 
 class LoginRequest extends FormRequest
 {
@@ -32,8 +35,10 @@ class LoginRequest extends FormRequest
                 'required',
                 'string',
                 function (string $attribute, mixed $value, \Closure $fail): void {
-                    if (filter_var($value, FILTER_VALIDATE_EMAIL)
-                        || preg_match('/^08[0-9]{8,11}$/', $value)) {
+                    if (
+                        filter_var($value, FILTER_VALIDATE_EMAIL)
+                        || preg_match('/^08[0-9]{8,11}$/', $value)
+                    ) {
                         return;
                     }
 
@@ -64,7 +69,7 @@ class LoginRequest extends FormRequest
         }
 
         // Normalize only phone strings, so alphabetic input cannot become a phone number.
-        if (! preg_match('/^[+0-9().\s-]+$/', $identifier)) {
+        if (!preg_match('/^[+0-9().\s-]+$/', $identifier)) {
             return $identifier;
         }
 
@@ -75,7 +80,7 @@ class LoginRequest extends FormRequest
 
         return $digits;
     }
-    
+
     /**
      * Attempt to authenticate the request's credentials.
      *
@@ -88,10 +93,12 @@ class LoginRequest extends FormRequest
         $identifier = $this->string('identifier')->toString();
         $field = filter_var($identifier, FILTER_VALIDATE_EMAIL) ? 'email' : 'phone';
 
-        if (! Auth::attempt(
-            [$field => $identifier, 'password' => $this->string('password')->toString()],
-            $this->boolean('remember')
-        )) {
+        if (
+            !Auth::attempt(
+                [$field => $identifier, 'password' => $this->string('password')->toString()],
+                $this->boolean('remember')
+            )
+        ) {
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
@@ -101,7 +108,60 @@ class LoginRequest extends FormRequest
 
         RateLimiter::clear($this->throttleKey());
     }
-    
+
+    public function store(LoginRequest $request, OtpService $otp): RedirectResponse
+    {
+        $request->authenticate();
+
+        $user = $request->user();
+
+        // Akun belum diverifikasi: batalkan login, arahkan ke halaman OTP
+        if ($user->status === AccountStatus::PENDING) {
+            Auth::guard('web')->logout();
+            $request->session()->regenerate();
+            $request->session()->put('register_verify.account_id', $user->id);
+
+            try {
+                $otp->sendEmailVerification($user); // dilewati otomatis jika masih cooldown
+            } catch (\Throwable $e) {
+                report($e);
+            }
+
+            return redirect()->route('register.verify.show')
+                ->with('status', 'Akun Anda belum diverifikasi. Masukkan kode OTP yang dikirim ke email Anda.');
+        }
+
+        if (in_array($user->status, [AccountStatus::SUSPENDED, AccountStatus::INACTIVE], true)) {
+            Auth::guard('web')->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            throw ValidationException::withMessages([
+                'identifier' => 'Akun Anda tidak aktif atau ditangguhkan. Hubungi admin.',
+            ]);
+        }
+
+        $request->session()->regenerate();
+
+        $role = $user->role instanceof \App\Enums\UserRole
+            ? $user->role->value
+            : (string) $user->role;
+
+        if ($role === \App\Enums\UserRole::ADMIN->value) {
+            return redirect()->route('admin.dashboard');
+        }
+
+        if (
+            in_array($role, [
+                \App\Enums\UserRole::KONSUMEN->value,
+            ], true)
+        ) {
+            return redirect()->route('konsumen.dashboard');
+        }
+
+        return redirect()->route('dashboard');
+    }
+
 
     /**
      * Ensure the login request is not rate limited.
@@ -110,7 +170,7 @@ class LoginRequest extends FormRequest
      */
     public function ensureIsNotRateLimited(): void
     {
-        if (! RateLimiter::tooManyAttempts($this->throttleKey(), 5)) {
+        if (!RateLimiter::tooManyAttempts($this->throttleKey(), 5)) {
             return;
         }
 
@@ -132,7 +192,7 @@ class LoginRequest extends FormRequest
     public function throttleKey(): string
     {
         return Str::transliterate(
-            Str::lower($this->string('identifier')).'|'.$this->ip()
+            Str::lower($this->string('identifier')) . '|' . $this->ip()
         );
     }
 }

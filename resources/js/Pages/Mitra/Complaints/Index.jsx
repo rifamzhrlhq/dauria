@@ -152,9 +152,9 @@ export default function ComplaintsIndex({
                                     {item.category_label}
                                 </p>
                                 <p className="mt-1 text-xs text-gray-600">{item.description}</p>
-                                {item.warehouse_response && (
+                                {item.staf_gudang_response && (
                                     <div className="mt-3 rounded-xl bg-dauria-cream/60 p-3 text-xs text-dauria-pine">
-                                        <strong>Tanggapan Staf Gudang:</strong> {item.warehouse_response}
+                                        <strong>Tanggapan Staf Gudang:</strong> {item.staf_gudang_response}
                                     </div>
                                 )}
                             </div>

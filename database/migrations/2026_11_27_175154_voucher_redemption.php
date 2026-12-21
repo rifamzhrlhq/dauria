@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('voucher_redemptions', function (Blueprint $table) {
             $table->id();
             $table->string('redemption_code', 40)->unique();
-            $table->foreignId('consumer_id')->constrained('managed_accounts')->cascadeOnDelete();
+            $table->foreignId('konsumen_id')->constrained('managed_accounts')->cascadeOnDelete();
             $table->foreignId('voucher_id')->constrained('vouchers')->restrictOnDelete();
             $table->unsignedInteger('points_spent');
             $table->string('status', 30)->default('active'); 

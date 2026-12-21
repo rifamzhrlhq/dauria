@@ -25,7 +25,7 @@ class UpdateVoucherRequest extends FormRequest
                 Rule::unique('vouchers', 'code')->ignore($voucherId),
             ],
             'title' => ['required', 'string', 'max:255'],
-            'partner_name' => ['required', 'string', 'max:255'],
+            'mitra_name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'points_required' => ['required', 'integer', 'min:1'],
             'stock_quota' => ['required', 'integer', 'min:0'],

@@ -26,8 +26,8 @@ class TextileDelivery extends Model
         return $this->belongsTo(MaterialRequest::class, 'material_request_id');
     }
 
-    public function partner(): BelongsTo
+    public function mitra(): BelongsTo
     {
-        return $this->belongsTo(ManagedAccount::class, 'partner_id');
+        return $this->belongsTo(ManagedAccount::class, 'mitra_id');
     }
 }

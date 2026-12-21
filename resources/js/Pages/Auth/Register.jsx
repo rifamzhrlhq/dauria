@@ -1,7 +1,8 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import InputError from "@/Components/InputError";
 import InputLabel from "@/Components/InputLabel";
 import TextInput from "@/Components/TextInput";
+import StrengthMeter from "@/Components/Dauria/StrengthMeter";
 import { Head, Link, useForm } from "@inertiajs/react";
 
 /* ---------------- Validators ---------------- */
@@ -102,64 +103,6 @@ function EyeOffIcon({ className }) {
         <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
         </svg>
-    );
-}
-
-/* ---------------- Strength Meter (3 bar: Lemah / Sedang / Kuat) ---------------- */
-
-function StrengthMeter({ password }) {
-    const { score, label, barColor, textColor } = useMemo(() => {
-        if (!password) return { score: 0, label: "", barColor: "", textColor: "" };
-
-        const lengthOk = password.length >= 8;
-        const hasLetter = /[A-Za-z]/.test(password);
-        const hasNumber = /\d/.test(password);
-        const hasSymbol = /[^A-Za-z0-9]/.test(password);
-        const hasMixedCase = /[a-z]/.test(password) && /[A-Z]/.test(password);
-
-        let s = 1;
-        if (lengthOk) {
-            s = 1;
-            if ((hasLetter && hasNumber) || hasMixedCase) s = 2;
-            if (hasLetter && hasNumber && (hasSymbol || hasMixedCase || password.length >= 12)) {
-                s = 3;
-            }
-        }
-
-        const map = {
-            1: { label: "Lemah", barColor: "bg-rose-400", textColor: "text-rose-500" },
-            2: { label: "Sedang", barColor: "bg-amber-400", textColor: "text-amber-600" },
-            3: { label: "Kuat", barColor: "bg-emerald-500", textColor: "text-emerald-600" },
-        };
-
-        return { score: s, ...map[s] };
-    }, [password]);
-
-    if (!password) return null;
-
-    return (
-        <div className="mt-1.5">
-            <div className="flex items-center gap-1.5">
-                {[0, 1, 2].map((i) => (
-                    <span
-                        key={i}
-                        className={`h-1.5 flex-1 rounded-full transition-colors ${
-                            i < score ? barColor : "bg-gray-200"
-                        }`}
-                    />
-                ))}
-            </div>
-            <div className="mt-1 flex items-center justify-between">
-                <span className={`text-[11px] font-semibold ${textColor}`}>{label}</span>
-                <span
-                    className={`text-[11px] ${
-                        password.length >= 8 ? "text-emerald-600" : "text-dauria-sage"
-                    }`}
-                >
-                    {password.length >= 8 ? "Minimal 8 karakter terpenuhi" : "Minimal 8 karakter"}
-                </span>
-            </div>
-        </div>
     );
 }
 
@@ -439,7 +382,7 @@ export default function Register() {
                                     <div className="min-w-0">
                                         <InputLabel
                                             htmlFor="phone"
-                                            value="Nomor Telepon"
+                                            value="Nomor Telepon (WhatsApp)"
                                             className="text-[11px] font-semibold uppercase tracking-wide text-dauria-sage"
                                         />
                                         <div className="relative mt-1.5">
