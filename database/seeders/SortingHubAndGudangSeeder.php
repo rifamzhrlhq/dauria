@@ -218,13 +218,30 @@ class SortingHubAndGudangSeeder extends Seeder
         );
 
         // 7. Sample Pesan Komunikasi
-        PesanKomunikasi::firstOrCreate(
-            ['pesan' => 'Halo Staf Gudang, kami memerlukan 20kg Katun Grade A untuk penyaluran reuse.'],
-            [
-                'sender_id' => $mitraUser->id,
-                'receiver_id' => $gudangUser->id,
-                'permintaan_id' => $req1->id,
-            ]
-        );
+        PesanKomunikasi::create([
+            'sender_id' => $mitraUser->id,
+            'receiver_id' => $gudangUser->id,
+            'permintaan_id' => $req1->id,
+            'pesan' => 'Halo Staf Gudang, mohon mengonfirmasi ketersediaan bahan Katun 100% untuk formulir REQ-MTR-101.',
+            'created_at' => now()->subHours(3),
+        ]);
+
+        // Pesan 2: Balasan dari Staf Gudang ke Mitra
+        PesanKomunikasi::create([
+            'sender_id' => $gudangUser->id,
+            'receiver_id' => $mitraUser->id,
+            'permintaan_id' => $req1->id,
+            'pesan' => 'Halo PT Daur Ulang Tekstil, stok Katun 100% (BATCH-8F29A10X) sejumlah 120.5 kg sudah tersedia di Rak A1-04 dan siap dialokasikan.',
+            'created_at' => now()->subHours(2),
+        ]);
+
+        // Pesan 3: Balasan lanjutan dari Mitra ke Staf Gudang
+        PesanKomunikasi::create([
+            'sender_id' => $mitraUser->id,
+            'receiver_id' => $gudangUser->id,
+            'permintaan_id' => $req1->id,
+            'pesan' => 'Baik, terima kasih atas konfirmasinya. Mohon dijadwalkan pengiriman untuk esok hari.',
+            'created_at' => now()->subHours(1),
+        ]);
     }
 }

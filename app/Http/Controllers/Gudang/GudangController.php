@@ -17,7 +17,7 @@ use Illuminate\Support\Str;
 class GudangController extends Controller
 {
     /**
-     * Menampilkan dashboard dan manajemen stok inventaris gudang.
+     * Menampilkan dashboard dan manajemen stok inventaris gudang (FR-30, FR-37).
      */
     public function index(): Response
     {
@@ -28,7 +28,7 @@ class GudangController extends Controller
     }
 
     /**
-     * Mengorganisir/memperbarui data stok tekstil.
+     * Mengorganisir/memperbarui data stok tekstil (FR-30 / UC-32).
      */
     public function updateStok(Request $request, $id): RedirectResponse
     {
@@ -48,7 +48,7 @@ class GudangController extends Controller
     }
 
     /**
-     * Menghapus data stok tekstil dari database.
+     * Menghapus data stok tekstil dari database (FR-30 Alternative Flow A2).
      */
     public function deleteDataTekstil($id): RedirectResponse
     {
@@ -59,7 +59,7 @@ class GudangController extends Controller
     }
 
     /**
-     * Melihat formulir permintaan dari mitra dan mencocokkan stok.
+     * Melihat formulir permintaan dari mitra, mencocokkan stok, dan riwayat pesan chat (FR-28, FR-31, FR-32).
      */
     public function lihatFormulirPermintaan(): Response
     {
@@ -69,20 +69,25 @@ class GudangController extends Controller
 
         $stokTersedia = DataTekstil::where('status_stok', 'tersedia')->get();
 
+        // Ambil riwayat pesan komunikasi terintegrasi database (FR-32 / UC-34)
+        $pesanList = PesanKomunikasi::with(['sender', 'receiver'])
+            ->orderBy('created_at', 'asc')
+            ->get();
+
         return Inertia::render('Gudang/PermintaanPengiriman', [
             'permintaanList' => $permintaanList,
-            'stokTersedia' => $stokTersedia,
+            'stokTersedia'   => $stokTersedia,
+            'pesanList'      => $pesanList,
         ]);
     }
 
     /**
-     * Algoritma pencocokan kebutuhan tekstil mitra dengan stok gudang.
+     * Algoritma pencocokan kebutuhan tekstil mitra dengan stok gudang (FR-31 / UC-33).
      */
     public function cocokkanKebutuhanTekstil($permintaanId)
     {
         $permintaan = FormulirPermintaanTekstil::findOrFail($permintaanId);
 
-        // Algoritma matching berdasarkan kategori_material dan peruntukan
         $matchedStock = DataTekstil::where('status_stok', 'tersedia')
             ->where('kategori_material', $permintaan->kategori_material)
             ->where('peruntukan', $permintaan->peruntukan)
@@ -95,7 +100,7 @@ class GudangController extends Controller
     }
 
     /**
-     * Mengorganisir pengiriman tekstil ke mitra.
+     * Mengorganisir pengiriman tekstil ke mitra (FR-29 / UC-31).
      */
     public function organisirPengiriman(Request $request): RedirectResponse
     {
@@ -108,7 +113,6 @@ class GudangController extends Controller
 
         $permintaan = FormulirPermintaanTekstil::findOrFail($request->permintaan_id);
 
-        // Buat entitas PengirimanTekstil
         PengirimanTekstil::create([
             'permintaan_id' => $permintaan->id,
             'staf_gudang_id' => auth()->id() ?? 1,
@@ -119,18 +123,16 @@ class GudangController extends Controller
             'catatan_logistik' => $request->catatan_logistik ?? 'Pengiriman disiapkan oleh Staf Gudang.',
         ]);
 
-        // Update status stok yang dialokasikan
         DataTekstil::whereIn('id', $request->selected_tekstil_ids)
             ->update(['status_stok' => 'dialokasikan']);
 
-        // Update status permintaan
         $permintaan->update(['status_permintaan' => 'processing']);
 
         return redirect()->back()->with('success', 'Pengiriman tekstil berhasil diorganisir dan dijadwalkan.');
     }
 
     /**
-     * Menampilkan dan memverifikasi form pengaduan dari mitra.
+     * Menampilkan dan memverifikasi form pengaduan dari mitra (FR-34, FR-35, FR-36).
      */
     public function lihatPengaduan(): Response
     {
@@ -144,7 +146,7 @@ class GudangController extends Controller
     }
 
     /**
-     * Memverifikasi / Menolak pengaduan mitra.
+     * Memverifikasi / Menolak pengaduan mitra (FR-35, FR-36 / UC-37, UC-38).
      */
     public function eksekusiVerifikasiPengaduan(Request $request, $id): RedirectResponse
     {
@@ -160,7 +162,6 @@ class GudangController extends Controller
         ]);
 
         if ($request->hasil_verifikasi === 'diterima') {
-            // Jika diterima, buat ulang jadwal pengiriman pengganti (UC-37 Sequence)
             PengirimanTekstil::create([
                 'permintaan_id' => $pengaduan->pengiriman->permintaan_id,
                 'staf_gudang_id' => auth()->id() ?? 1,
@@ -176,7 +177,7 @@ class GudangController extends Controller
     }
 
     /**
-     * Mengirim pesan chat ke mitra.
+     * Mengirim pesan chat ke mitra dan menyimpannya ke database (FR-32 / UC-34).
      */
     public function kirimPesanChat(Request $request): RedirectResponse
     {
