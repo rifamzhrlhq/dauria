@@ -53,7 +53,7 @@ const getLocalDateString = (dateObj = new Date()) => {
 const DEFAULT_COORDS = { lat: -6.9396, lng: 107.7525 };
 
 export default function SubmissionCreate({
-    consumer,
+    konsumen,
     categories = [],
     sortingHubs = [],
     deliveryMethods = [],

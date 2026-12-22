@@ -4,6 +4,9 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Enums\AccountStatus;
+use App\Services\OtpService;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -27,31 +30,42 @@ class AuthenticatedSessionController extends Controller
     /**
      * Handle an incoming authentication request.
      */
-    public function store(LoginRequest $request): RedirectResponse
+    public function store(LoginRequest $request, OtpService $otp): RedirectResponse
     {
         $request->authenticate();
 
-        $request->session()->regenerate();
-
         $user = $request->user();
 
-        $role = $user->role instanceof \App\Enums\UserRole
-            ? $user->role->value
-            : (string) $user->role;
+        if ($user->status === AccountStatus::PENDING) {
+            Auth::guard('web')->logout();
+            $request->session()->regenerate();
+            $request->session()->put('register_verify.account_id', $user->id);
 
-        if ($role === \App\Enums\UserRole::ADMIN->value) {
-            return redirect()->route('admin.dashboard');
+            try {
+                $otp->sendEmailVerification($user);
+            } catch (\Throwable $e) {
+                report($e);
+            }
+
+            return redirect()->route('register.verify.show')
+                ->with('status', 'Akun Anda belum diverifikasi. Masukkan kode OTP yang dikirim ke email Anda.');
         }
 
-        if (in_array($role, [
-            \App\Enums\UserRole::KONSUMEN->value,
-            \App\Enums\UserRole::CONSUMER->value,
-        ], true)) {
-            return redirect()->route('konsumen.dashboard');
+        $route = $user->dashboardRoute();
+
+        if (! $route) {
+            Auth::guard('web')->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            throw ValidationException::withMessages([
+                'identifier' => 'Peran akun Anda belum memiliki halaman di sistem ini.',
+            ]);
         }
 
-        // fallback untuk role lain (kurir, mitra, dll) sementara
-        return redirect()->route('dashboard');
+        $request->session()->regenerate();
+
+        return redirect()->route($route);
     }
 
     /**
@@ -59,10 +73,30 @@ class AuthenticatedSessionController extends Controller
      */
     public function destroy(Request $request): RedirectResponse
     {
+        $user = $request->user();
+
+        $role = $user?->role instanceof \App\Enums\UserRole
+            ? $user->role->value
+            : (string) $user?->role;
+            
+        // \Log::info('LOGOUT CHECK', [
+        //     'user_id' => $user?->id,
+        //     'role' => $user?->role instanceof \App\Enums\UserRole
+        //         ? $user->role->value
+        //         : (string) $user?->role,
+        //     'active_tasks' => $user ? \App\Models\PickupTask::forKurir($user->id)->active()->count() : null,
+        // ]);
+
+        if (in_array($role, ['kurir'], true)) {
+            $hasActiveTasks = \App\Models\PickupTask::forKurir($user->id)->active()->exists();
+
+            if ($hasActiveTasks) {
+                return back()->with('error', 'Tidak dapat logout saat ada tugas aktif.');
+            }
+        }
+
         Auth::guard('web')->logout();
-
         $request->session()->invalidate();
-
         $request->session()->regenerateToken();
 
         return redirect('/');

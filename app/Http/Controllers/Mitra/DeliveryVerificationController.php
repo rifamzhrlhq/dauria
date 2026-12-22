@@ -16,7 +16,7 @@ class DeliveryVerificationController extends BaseMitraController
         $mitra = $this->resolveMitra($request);
 
         $deliveries = TextileDelivery::with(['materialRequest.category'])
-            ->where('partner_id', $mitra->id)
+            ->where('mitra_id', $mitra->id)
             ->latest()
             ->paginate(10);
 
@@ -29,9 +29,9 @@ class DeliveryVerificationController extends BaseMitraController
     public function show(Request $request, TextileDelivery $delivery): Response
     {
         $mitra = $this->resolveMitra($request);
-        abort_if($delivery->partner_id !== $mitra->id, 403);
+        abort_if($delivery->mitra_id !== $mitra->id, 403);
 
-        $delivery->load(['materialRequest.category', 'materialRequest.warehouseTextile']);
+        $delivery->load(['materialRequest.category', 'materialRequest.staf_gudangTextile']);
 
         return Inertia::render('Mitra/Deliveries/Show', [
             'mitra' => $mitra,
@@ -42,7 +42,7 @@ class DeliveryVerificationController extends BaseMitraController
     public function verifyAndUpdateStatus(Request $request, TextileDelivery $delivery): RedirectResponse
     {
         $mitra = $this->resolveMitra($request);
-        abort_if($delivery->partner_id !== $mitra->id, 403);
+        abort_if($delivery->mitra_id !== $mitra->id, 403);
 
         $validated = $request->validate([
             'delivery_status' => ['required', Rule::in(['received', 'not_received'])],

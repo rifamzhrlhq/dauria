@@ -1,8 +1,16 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
+use App\Enums\AccountStatus;
+use App\Models\AccountOtp;
+use App\Models\ManagedAccount;
+use Illuminate\Support\Facades\Schedule;
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+Schedule::call(function () {
+    ManagedAccount::where('status', AccountStatus::PENDING)
+        ->where('updated_at', '<', now()->subDay())
+        ->forceDelete();
+
+    AccountOtp::where('expires_at', '<', now()->subDay())->delete();
+    
+    Schedule::command('pickup:assign-pending')->everyMinute();
+})->daily();

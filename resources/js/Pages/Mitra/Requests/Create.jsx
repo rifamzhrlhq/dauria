@@ -12,7 +12,7 @@ export default function RequestCreate({
     defaultReserveMode = false,
 }) {
     const { data, setData, post, processing, errors } = useForm({
-        warehouse_textile_id: selectedTextile?.id || '',
+        staf_gudang_textile_id: selectedTextile?.id || '',
         textile_category_id: selectedTextile?.textile_category_id || '',
         request_type: selectedTextile?.allocation_type || 'reuse',
         is_reservation: defaultReserveMode || selectedTextile?.availability_status === 'out_of_stock',
@@ -28,14 +28,14 @@ export default function RequestCreate({
         if (found) {
             setData((prev) => ({
                 ...prev,
-                warehouse_textile_id: found.id,
+                staf_gudang_textile_id: found.id,
                 textile_category_id: found.textile_category_id,
                 request_type: found.allocation_type,
                 material_needed: found.material,
                 is_reservation: found.availability_status === 'out_of_stock',
             }));
         } else {
-            setData('warehouse_textile_id', '');
+            setData('staf_gudang_textile_id', '');
         }
     };
 
@@ -63,7 +63,6 @@ export default function RequestCreate({
                 onSubmit={submit}
                 className="mx-auto max-w-3xl space-y-6 rounded-2xl border border-gray-100 bg-white p-6 shadow-xs sm:p-8"
             >
-                {/* Pilihan Mode: Permintaan Langsung vs Reservasi */}
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <button
                         type="button"
@@ -96,11 +95,10 @@ export default function RequestCreate({
                     </button>
                 </div>
 
-                {/* Pilih dari Katalog Gudang (Opsional) */}
                 <div>
                     <InputLabel value="Pilih Referensi Stok Gudang (Opsional)" />
                     <select
-                        value={data.warehouse_textile_id}
+                        value={data.staf_gudang_textile_id}
                         onChange={(e) => handleSelectStock(e.target.value)}
                         className="mt-1.5 w-full rounded-xl border-gray-200 text-xs focus:border-dauria-pine focus:ring-dauria-pine"
                     >
@@ -116,7 +114,6 @@ export default function RequestCreate({
                     </select>
                 </div>
 
-                {/* Jenis Permintaan: Reuse vs Recycle (FR-40 & FR-41) */}
                 <div>
                     <InputLabel value="Jenis Kebutuhan Tekstil *" />
                     <div className="mt-1.5 grid grid-cols-2 gap-3">
@@ -158,7 +155,6 @@ export default function RequestCreate({
                     </div>
                 </div>
 
-                {/* Material & Kategori */}
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
                         <InputLabel value="Jenis Material Tekstil *" />
@@ -188,7 +184,6 @@ export default function RequestCreate({
                     </div>
                 </div>
 
-                {/* Input Kondisional: Jumlah (Reuse) vs Berat (Recycle) */}
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     {data.request_type === 'reuse' ? (
                         <div>

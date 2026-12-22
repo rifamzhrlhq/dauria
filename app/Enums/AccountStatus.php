@@ -7,6 +7,7 @@ enum AccountStatus: string
     case ACTIVE = 'active';
     case INACTIVE = 'inactive';
     case SUSPENDED = 'suspended';
+    case PENDING = 'pending';
 
     public function label(): string
     {
@@ -14,6 +15,7 @@ enum AccountStatus: string
             self::ACTIVE => 'Aktif',
             self::INACTIVE => 'Tidak Aktif',
             self::SUSPENDED => 'Ditangguhkan',
+            self::PENDING => 'Menunggu Verifikasi',
         };
     }
 
@@ -23,6 +25,7 @@ enum AccountStatus: string
             self::ACTIVE => 'emerald',
             self::INACTIVE => 'slate',
             self::SUSPENDED => 'rose',
+            self::PENDING => 'amber',
         };
     }
 

@@ -6,11 +6,9 @@ use App\Enums\AccountStatus;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\ManagedAccount;
-use Illuminate\Auth\Events\Registered;
+use App\Services\OtpService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -18,51 +16,87 @@ use Inertia\Response;
 
 class RegisteredUserController extends Controller
 {
-    /**
-     * Display the registration view.
-     */
     public function create(): Response
     {
         return Inertia::render('Auth/Register');
     }
-    
+
     private function normalizePhone(string $phone): string
-{
-    $digits = preg_replace('/\D+/', '', $phone);
-    if (str_starts_with($digits, '62')) {
-        $digits = '0' . substr($digits, 2);
+    {
+        $digits = preg_replace('/\D+/', '', $phone);
+        if (str_starts_with($digits, '62')) {
+            $digits = '0' . substr($digits, 2);
+        }
+        return $digits;
     }
-    return $digits;
-}
+
+    private function isPendingKonsumen(ManagedAccount $account): bool
+    {
+        return $account->status === AccountStatus::PENDING
+            && $account->role === UserRole::KONSUMEN;
+    }
 
     /**
-     * Handle an incoming registration request.
-     *
      * @throws ValidationException
      */
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, OtpService $otp): RedirectResponse
     {
-        $request->validate([
-            'name' => 'required|string|max:150',
-            'email' => 'required|string|lowercase|email|max:150|unique:managed_accounts,email',
-            'phone' => 'required|string|max:25|unique:managed_accounts,phone',
+        $request->merge([
+            'email' => strtolower(trim((string) $request->input('email'))),
+            'phone' => $this->normalizePhone((string) $request->input('phone')),
+        ]);
+
+        $data = $request->validate([
+            'name' => ['required', 'string', 'min:2', 'max:150', 'regex:/^[A-Za-z\s]+$/'],
+            'email' => ['required', 'string', 'email', 'max:150'],
+            'phone' => ['required', 'regex:/^08[0-9]{8,11}$/'],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
+        ], [
+            'name.regex' => 'Nama hanya boleh berisi huruf dan spasi.',
+            'phone.regex' => 'Gunakan nomor seluler Indonesia yang valid (diawali 08).',
         ]);
 
-        $account = ManagedAccount::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'phone' => $this->normalizePhone($request->phone),
-            'password' => $request->password, 
-            'role' => UserRole::CONSUMER,      
-            'status' => AccountStatus::ACTIVE,
-            'email_verified_at' => now(),      
-        ]);
+        $byEmail = ManagedAccount::where('email', $data['email'])->first();
+        $byPhone = ManagedAccount::where('phone', $data['phone'])->first();
 
-        // event(new Registered($account));
+        if ($byEmail && !$this->isPendingKonsumen($byEmail)) {
+            throw ValidationException::withMessages(['email' => 'Email sudah terdaftar.']);
+        }
+        if ($byPhone && $byPhone->id !== $byEmail?->id) {
+            throw ValidationException::withMessages(['phone' => 'Nomor telepon sudah terdaftar.']);
+        }
 
-        // Auth::login($account);
+        if ($byEmail) {
+            $byEmail->update([
+                'name' => $data['name'],
+                'phone' => $data['phone'],
+                'password' => $data['password'],
+            ]);
+            $account = $byEmail;
+        } else {
+            $account = ManagedAccount::create([
+                'name' => $data['name'],
+                'email' => $data['email'],
+                'phone' => $data['phone'],
+                'password' => $data['password'],
+                'role' => UserRole::KONSUMEN,
+                'status' => AccountStatus::PENDING,
+            ]);
+        }
 
-        return redirect()->route('login')->with('status', 'Registrasi berhasil. Silakan masuk dengan akun Anda.');
+        // Step 5: kirim OTP
+        $request->session()->put('register_verify.account_id', $account->id);
+
+        try {
+            $code = $otp->sendEmailVerification($account);
+        } catch (\Throwable $e) {
+            report($e);
+
+            return redirect()->route('register.verify.show')
+                ->withErrors(['resend' => 'Gagal mengirim email. Silakan kirim ulang kode.']);
+        }
+
+        return redirect()->route('register.verify.show')
+            ->with('status', $code ? 'Kode OTP telah dikirim ke email Anda.' : null);
     }
 }

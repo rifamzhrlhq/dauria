@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { Link, usePage, router } from "@inertiajs/react";
+import { Link, usePage } from "@inertiajs/react";
 import FlashAlert from "@/Components/Dauria/FlashAlert";
+import LogoutButton from "@/Components/Dauria/LogoutButton";
 
 const NAVIGATION = [
     {
@@ -103,26 +104,12 @@ const NAVIGATION = [
 export default function KonsumenLayout({ title, subtitle, actions, children }) {
     const { url, props } = usePage();
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-    const [loggingOut, setLoggingOut] = useState(false);
 
-    const handleLogout = () => {
-        if (!window.confirm("Yakin ingin keluar dari akun?")) return;
-
-        router.post(
-            route("logout"),
-            {},
-            {
-                onStart: () => setLoggingOut(true),
-                onFinish: () => setLoggingOut(false),
-            },
-        );
-    };
-
-    const consumer = props.auth?.consumer || props.consumer || {};
-    const pointsBalance = Number(consumer.points_balance ?? 0);
-    const consumerName = consumer.name || "Sahabat Dauria";
+    const konsumen = props.auth?.user || {};
+    const pointsBalance = Number(konsumen.points_balance ?? 0);
+    const konsumenName = konsumen.name || "Sahabat Dauria";
     const initials =
-        consumerName
+        konsumenName
             .split(" ")
             .slice(0, 2)
             .map((n) => n[0])
@@ -226,34 +213,7 @@ export default function KonsumenLayout({ title, subtitle, actions, children }) {
                         </span>
                     </Link>
 
-                    <button
-                        type="button"
-                        onClick={handleLogout}
-                        disabled={loggingOut}
-                        className="mt-2 flex w-full items-center justify-between rounded-2xl border border-gray-100 bg-white px-4 py-3 text-left transition hover:border-rose-200 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-60"
-                    >
-                        <div>
-                            <div className="text-[11px] font-medium text-dauria-sage">
-                                Sesi Akun
-                            </div>
-                            <div className="mt-0.5 text-xs font-bold text-rose-600">
-                                {loggingOut ? "Mengakhiri sesi…" : "Keluar"}
-                            </div>
-                        </div>
-                        <svg
-                            className="h-4 w-4 text-rose-500"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                            strokeWidth={1.8}
-                        >
-                            <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
-                            />
-                        </svg>
-                    </button>
+                    <LogoutButton className="mt-2" />
                 </div>
             </aside>
 
@@ -309,7 +269,7 @@ export default function KonsumenLayout({ title, subtitle, actions, children }) {
                             </div>
                             <div className="hidden text-left sm:block">
                                 <p className="text-xs font-semibold text-gray-800">
-                                    {consumerName}
+                                    {konsumenName}
                                 </p>
                                 <p className="text-[11px] text-dauria-sage">
                                     Akun Konsumen
@@ -317,26 +277,9 @@ export default function KonsumenLayout({ title, subtitle, actions, children }) {
                             </div>
                         </div>
 
-                        <button
-                            type="button"
-                            onClick={handleLogout}
-                            title="Keluar"
-                            className="rounded-xl border border-gray-200 p-2 text-gray-500 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-60 lg:hidden"
-                        >
-                            <svg
-                                className="h-4 w-4"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
-                                strokeWidth={1.8}
-                            >
-                                <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
-                                />
-                            </svg>
-                        </button>
+                        <div className="lg:hidden">
+                            <LogoutButton variant="icon" />
+                        </div>
                     </div>
                 </header>
 

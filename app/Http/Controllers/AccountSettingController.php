@@ -34,13 +34,13 @@ class AccountSettingController extends Controller
                 ?? $modelClass::firstOrFail();
         }
 
-        if ($type === 'partner') {
+        if ($type === 'mitra') {
             return $modelClass::where('role', UserRole::MITRA)
                 ->orderBy('id')
                 ->firstOrFail();
         }
 
-        return $modelClass::whereIn('role', ['consumer', 'konsumen', 'user'])
+        return $modelClass::whereIn('role', ['konsumen', 'user'])
             ->orderBy('id')
             ->first()
             ?? $modelClass::firstOrFail();
@@ -70,31 +70,31 @@ class AccountSettingController extends Controller
         return $defaults;
     }
 
-    public function editConsumer()
+    public function editKonsumen()
     {
         return Inertia::render('Konsumen/Account/Edit', [
-            'account' => $this->resolveActiveAccount('consumer'),
+            'account' => $this->resolveActiveAccount('konsumen'),
         ]);
     }
 
-    public function updateConsumer(Request $request)
+    public function updateKonsumen(Request $request)
     {
-        $account = $this->resolveActiveAccount('consumer');
+        $account = $this->resolveActiveAccount('konsumen');
         $this->saveAccountProfile($request, $account);
 
         return back()->with('success', 'Setelan akun berhasil diperbarui.');
     }
 
-    public function editPartner()
+    public function editMitra()
     {
         return Inertia::render('Mitra/Account/Edit', [
-            'account' => $this->resolveActiveAccount('partner'),
+            'account' => $this->resolveActiveAccount('mitra'),
         ]);
     }
 
-    public function updatePartner(Request $request)
+    public function updateMitra(Request $request)
     {
-        $account = $this->resolveActiveAccount('partner');
+        $account = $this->resolveActiveAccount('mitra');
         $this->saveAccountProfile($request, $account);
 
         if (Schema::hasColumn($account->getTable(), 'address') && $request->has('address')) {

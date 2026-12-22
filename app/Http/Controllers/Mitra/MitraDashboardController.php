@@ -16,25 +16,25 @@ class MitraDashboardController extends BaseMitraController
     {
         $mitra = $this->resolveMitra($request);
 
-        $activeRequestsCount = MaterialRequest::where('partner_id', $mitra->id)
+        $activeRequestsCount = MaterialRequest::where('mitra_id', $mitra->id)
             ->where('is_reservation', false)
             ->whereNotIn('status', ['verified', 'cancelled'])
             ->count();
 
-        $inTransitCount = TextileDelivery::where('partner_id', $mitra->id)
+        $inTransitCount = TextileDelivery::where('mitra_id', $mitra->id)
             ->whereIn('status', ['in_transit', 'received'])
             ->count();
 
-        $totalReceivedWeight = MaterialRequest::where('partner_id', $mitra->id)
+        $totalReceivedWeight = MaterialRequest::where('mitra_id', $mitra->id)
             ->where('status', 'verified')
             ->sum('requested_weight_kg');
 
-        $totalReceivedQty = MaterialRequest::where('partner_id', $mitra->id)
+        $totalReceivedQty = MaterialRequest::where('mitra_id', $mitra->id)
             ->where('status', 'verified')
             ->sum('requested_quantity');
 
         $activeRequests = MaterialRequest::with(['category', 'delivery'])
-            ->where('partner_id', $mitra->id)
+            ->where('mitra_id', $mitra->id)
             ->where('is_reservation', false)
             ->latest()
             ->take(5)
@@ -55,7 +55,7 @@ class MitraDashboardController extends BaseMitraController
             ]);
 
         $reservations = MaterialRequest::with('category')
-            ->where('partner_id', $mitra->id)
+            ->where('mitra_id', $mitra->id)
             ->where('is_reservation', true)
             ->latest()
             ->take(4)
@@ -79,8 +79,8 @@ class MitraDashboardController extends BaseMitraController
             ->take(4)
             ->get();
 
-        $unreadMessagesCount = WarehouseMessage::where('partner_id', $mitra->id)
-            ->where('sender_role', 'warehouse')
+        $unreadMessagesCount = WarehouseMessage::where('mitra_id', $mitra->id)
+            ->where('sender_role', 'staf_gudang')
             ->where('is_read', false)
             ->count();
 

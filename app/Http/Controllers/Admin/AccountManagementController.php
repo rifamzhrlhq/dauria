@@ -32,7 +32,7 @@ class AccountManagementController extends Controller
             ],
             'roleOptions' => UserRole::options(),
             'creatableRoles' => array_map(
-                fn (UserRole $role) => ['value' => $role->value, 'label' => $role->label()],
+                fn(UserRole $role) => ['value' => $role->value, 'label' => $role->label()],
                 UserRole::adminCreatable()
             ),
             'statusOptions' => AccountStatus::options(),
@@ -51,6 +51,12 @@ class AccountManagementController extends Controller
 
     public function toggleStatus(Request $request, ManagedAccount $account): RedirectResponse
     {
+        abort_if(
+            $account->id === $request->user()->id,
+            403,
+            'Tidak dapat mengubah status akun sendiri.'
+        );
+
         $account->toggleStatus();
 
         $statusLabel = $account->status === AccountStatus::ACTIVE ? 'diaktifkan kembali' : 'ditangguhkan';
@@ -60,6 +66,8 @@ class AccountManagementController extends Controller
 
     public function destroy(ManagedAccount $account): RedirectResponse
     {
+        abort_if($account->id === auth()->id(), 403, 'Tidak dapat mengubah status akun sendiri.');
+
         $account->delete();
 
         return redirect()->back()->with('success', "Akun {$account->name} berhasil dinonaktifkan/dihapus.");

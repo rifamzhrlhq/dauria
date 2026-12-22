@@ -12,8 +12,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('vouchers', function (Blueprint $table) {
-            if (!Schema::hasColumn('vouchers', 'partner_name')) {
-                $table->string('partner_name')->nullable()->after('title');
+            if (!Schema::hasColumn('vouchers', 'mitra_name')) {
+                $table->string('mitra_name')->nullable()->after('title');
             }
         });
     }
