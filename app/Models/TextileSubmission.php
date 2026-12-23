@@ -34,6 +34,10 @@ class TextileSubmission extends Model
         'cancel_reason',
         'cancel_note',
         'cancelled_at',
+        'actual_weight_grams',
+        'status',
+        'points_awarded',
+        'points_earned',
     ];
 
     protected function casts(): array
@@ -95,7 +99,7 @@ class TextileSubmission extends Model
     {
         return $query->when(
             ! empty($status) && $status !== 'all',
-            fn (Builder $q) => $q->where('status', $status)
+            fn(Builder $q) => $q->where('status', $status)
         );
     }
 
@@ -125,7 +129,7 @@ class TextileSubmission extends Model
             ->orderByDesc('id')
             ->first();
     }
-    
+
     public function cancelByConsumer(?CancelReason $reason = null, ?string $note = null): void
     {
         if (! $this->status->isCancellable()) {

@@ -14,6 +14,7 @@ export default function PendataanTekstil({ verifiedFormulirs = [], stokTekstil =
         berat_bersih: '',
         jumlah_item: 10,
         keterangan: '',
+        
     });
 
     const handleFormSelect = (e) => {
@@ -32,11 +33,15 @@ export default function PendataanTekstil({ verifiedFormulirs = [], stokTekstil =
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        post('/sortinghub/pendataan', {
-            onSuccess: () => {
+        console.log('Kirim data:', data);
+        post('/sortinghub/pendataan/simpan', {
+            onSuccess: (page) => {
+                console.log('Sukses! Flash:', page.props.flash);
                 reset();
                 setSelectedFormId('');
-            }
+            },
+            onError: (err) => console.log('Gagal validasi:', err),
+            onFinish: () => console.log('Request selesai'),
         });
     };
 
@@ -116,7 +121,6 @@ export default function PendataanTekstil({ verifiedFormulirs = [], stokTekstil =
                     )}
                 </div> */}
 
-                {/* Section 2: Form Input Data Tekstil into Inventaris */}
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                     <div className="lg:col-span-2 bg-white border border-slate-300 rounded-xl p-5 shadow-sm">
                         <h3 className="text-base font-semibold text-slate-800 mb-4">
@@ -233,6 +237,16 @@ export default function PendataanTekstil({ verifiedFormulirs = [], stokTekstil =
                                 ></textarea>
                             </div>
 
+                            {Object.keys(errors).length > 0 && (
+                                <div className="rounded-xl bg-rose-50 p-3 text-xs text-rose-600">
+                                    {Object.entries(errors).map(([key, msg]) => (
+                                        <p key={key}>
+                                            <strong>{key}:</strong> {msg}
+                                        </p>
+                                    ))}
+                                </div>
+                            )}
+
                             <button
                                 type="submit"
                                 disabled={processing}
@@ -243,7 +257,6 @@ export default function PendataanTekstil({ verifiedFormulirs = [], stokTekstil =
                         </form>
                     </div>
 
-                    {/* Side Panel: Quick Inventory List */}
                     {/* <div className="bg-slate-800 border border-slate-700 rounded-xl p-5 shadow-sm flex flex-col justify-between">
                         <div>
                             <h4 className="font-semibold text-white text-sm mb-3">📦 Stok Inventaris Terdaftar</h4>
