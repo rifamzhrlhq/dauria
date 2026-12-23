@@ -38,11 +38,11 @@ class PickupAssignmentService
 
             $task = PickupTask::create([
                 'textile_submission_id' => $sub->id,
-                'courier_id' => $kurir->id,
+                'kurir_id' => $kurir->id,
                 'status' => PickupStatus::ASSIGNED,
             ]);
             
-            $kurir->courierProfile()->firstOrCreate([])->update(['availability' => 'busy']);
+            $kurir->kurirProfile()->firstOrCreate([])->update(['availability' => 'busy']);
 
             $task->statusLogs()->create([
                 'from_status' => null,
@@ -65,19 +65,19 @@ class PickupAssignmentService
         // kurir yang pernah membatalkan pengajuan ini tidak dipilih lagi
         $excluded = PickupTask::where('textile_submission_id', $sub->id)
             ->where('status', PickupStatus::CANCELLED)
-            ->pluck('courier_id');
+            ->pluck('kurir_id');
 
         $kurir = ManagedAccount::query()
             ->whereIn('role', ['kurir'])
             ->where('status', AccountStatus::ACTIVE)
             ->whereNotIn('id', $excluded)
-            ->whereHas('courierProfile', fn ($q) => $q->where('availability', 'available'))
-            ->with('courierProfile')
+            ->whereHas('kurirProfile', fn ($q) => $q->where('availability', 'available'))
+            ->with('kurirProfile')
             ->get();
 
         $best = $kurir->map(function ($c) use ($sub, $weightKg, $f) {
-            $p = $c->courierProfile;
-            $activeTasks = PickupTask::active()->where('courier_id', $c->id);
+            $p = $c->kurirProfile;
+            $activeTasks = PickupTask::active()->where('kurir_id', $c->id);
 
             $count = (clone $activeTasks)->count();
             if ($count >= self::MAX_ACTIVE_TASKS) {

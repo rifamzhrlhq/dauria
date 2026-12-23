@@ -50,7 +50,7 @@ class PickupHistoryController extends Controller
 
     public function show(Request $request, PickupTask $task): Response|\Illuminate\Http\RedirectResponse
     {
-        if ((int) $task->courier_id !== (int) $request->user()->id) {
+        if ((int) $task->kurir_id !== (int) $request->user()->id) {
             abort(403);
         }
 

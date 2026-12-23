@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('courier_profiles', function (Blueprint $table) {
+        Schema::create('kurir_profiles', function (Blueprint $table) {
             $table->id();
             $table->foreignId('managed_account_id')->unique()->constrained('managed_accounts')->cascadeOnDelete();
             $table->string('work_area', 100)->nullable();
@@ -33,6 +33,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('courier_profiles');
+        Schema::dropIfExists('kurir_profiles');
     }
 };

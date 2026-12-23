@@ -115,7 +115,7 @@ function ReasonCombobox({ reasons, value, onChange, error }) {
 
 const PICKUP_STEPS = [
     { key: "pending", label: "Pengajuan Diterima", desc: "Menunggu penugasan kurir." },
-    { key: "courier_assigned", label: "Kurir Ditugaskan", desc: "Kurir akan menjemput paket di alamat Anda." },
+    { key: "kurir_assigned", label: "Kurir Ditugaskan", desc: "Kurir akan menjemput paket di alamat Anda." },
     { key: "in_transit", label: "Dalam Perjalanan ke Hub", desc: "Paket sedang dibawa kurir menuju Sorting Hub Dauria." },
     { key: "at_hub", label: "Diterima di Sorting Hub", desc: "Paket tiba di Sorting Hub dan menunggu penimbangan & sortir." },
     { key: "verified", label: "Terverifikasi & Poin Masuk", desc: "Berat terkonfirmasi dan poin hijau telah masuk ke saldomu." },
@@ -236,7 +236,7 @@ function SubmissionTracker({ submission, pickupTask }) {
                         </div>
                         <p className="mt-0.5 text-xs text-gray-500">{step.desc}</p>
 
-                        {!isSelfDropoff && step.key === "courier_assigned" && pickupTask && (
+                        {!isSelfDropoff && step.key === "kurir_assigned" && pickupTask && (
                             <PickupTaskProgress task={pickupTask} />
                         )}
                     </li>
@@ -251,7 +251,7 @@ function SubmissionTracker({ submission, pickupTask }) {
 export default function SubmissionShow({
     submission,
     pickupTask = null,
-    courier = null,
+    kurir = null,
     photos = [],
     timeline = [],
     chatMessages = [],
@@ -265,8 +265,8 @@ export default function SubmissionShow({
     const chatEndRef = useRef(null);
 
     const isSelfDropoff = ["self_dropoff", "dropoff"].includes(submission.delivery_method);
-    const canCancel = ["pending", "courier_assigned"].includes(submission.status);
-    const canChat = Boolean(pickupTask?.canChat && courier);
+    const canCancel = ["pending", "kurir_assigned"].includes(submission.status);
+    const canChat = Boolean(pickupTask?.canChat && kurir);
     const isCancelled = submission.status === "cancelled";
 
     const estKg = Number((submission.estimated_weight_grams ?? 0) / 1000).toLocaleString("id-ID", {
@@ -285,7 +285,7 @@ export default function SubmissionShow({
         if (!canChat) return;
         const timer = setInterval(() => {
             router.reload({
-                only: ["submission", "pickupTask", "courier", "photos", "timeline", "chatMessages"],
+                only: ["submission", "pickupTask", "kurir", "photos", "timeline", "chatMessages"],
             });
         }, 8000);
         return () => clearInterval(timer);
@@ -450,7 +450,7 @@ export default function SubmissionShow({
 
                 {/* ============ KOLOM KANAN (5) ============ */}
                 <aside className="space-y-4 lg:col-span-5">
-                    {!isSelfDropoff && courier && (
+                    {!isSelfDropoff && kurir && (
                         <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-[0_1px_3px_rgba(44,73,55,0.03)]">
                             <p className="text-[11px] font-semibold uppercase tracking-wide text-dauria-sage">
                                 Kurir Penjemputan
@@ -458,25 +458,25 @@ export default function SubmissionShow({
                             <div className="mt-2 flex items-start justify-between gap-3">
                                 <div className="min-w-0">
                                     <p className="truncate text-sm font-bold text-dauria-pine">
-                                        {courier.name}
+                                        {kurir.name}
                                     </p>
-                                    {courier.phone ? (
+                                    {kurir.phone ? (
                                         <a
-                                            href={`tel:${courier.phone}`}
+                                            href={`tel:${kurir.phone}`}
                                             className="mt-0.5 inline-flex items-center gap-1 text-xs font-semibold text-dauria-pine hover:underline"
                                         >
                                             <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
                                                 <path strokeLinecap="round" strokeLinejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
                                             </svg>
-                                            {courier.phone}
+                                            {kurir.phone}
                                         </a>
                                     ) : (
                                         <p className="mt-0.5 text-xs text-gray-400">—</p>
                                     )}
-                                    {(courier.vehicleType || courier.vehiclePlate) && (
+                                    {(kurir.vehicleType || kurir.vehiclePlate) && (
                                         <p className="mt-1 text-[11px] text-dauria-sage">
-                                            {courier.vehicleType || "Kendaraan"}
-                                            {courier.vehiclePlate && ` · ${courier.vehiclePlate}`}
+                                            {kurir.vehicleType || "Kendaraan"}
+                                            {kurir.vehiclePlate && ` · ${kurir.vehiclePlate}`}
                                         </p>
                                     )}
                                 </div>
@@ -603,7 +603,7 @@ export default function SubmissionShow({
             {/* ===================== MODALS ===================== */}
 
             {/* Chat */}
-            <Modal open={chatOpen} onClose={() => setChatOpen(false)} title={`Chat · ${courier?.name || "Kurir"}`}>
+            <Modal open={chatOpen} onClose={() => setChatOpen(false)} title={`Chat · ${kurir?.name || "Kurir"}`}>
                 <div className="flex h-80 flex-col">
                     <div className="flex-1 space-y-2 overflow-y-auto rounded-xl border border-gray-100 bg-gray-50 p-3">
                         {chatMessages.length === 0 && (

@@ -339,7 +339,7 @@ export default function Show({
             () => setCallElapsed((s) => s + 1),
             1000,
         );
-        if (consumer.phone) window.location.href = `tel:${consumer.phone}`;
+        if (konsumen.phone) window.location.href = `tel:${konsumen.phone}`;
     };
 
     const finishCall = () => {
@@ -612,10 +612,10 @@ export default function Show({
                             Konsumen
                         </p>
                         <h2 className="mt-1 truncate text-base font-bold text-dauria-pine">
-                            {consumer.name}
+                            {konsumen.name}
                         </h2>
                         <p className="mt-0.5 text-xs text-gray-500">
-                            {consumer.phone}
+                            {konsumen.phone}
                         </p>
                     </div>
                     <div className="flex shrink-0 gap-2">
@@ -1046,7 +1046,7 @@ export default function Show({
                         Panggil nomor berikut:
                     </p>
                     <p className="text-xl font-bold text-dauria-pine">
-                        {consumer.phone}
+                        {konsumen.phone}
                     </p>
 
                     {callStartedAt && (

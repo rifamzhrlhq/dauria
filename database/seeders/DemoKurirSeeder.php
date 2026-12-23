@@ -34,7 +34,7 @@ class DemoKurirSeeder extends Seeder
             ],
         );
 
-        $kurir->courierProfile()->updateOrCreate([], [
+        $kurir->kurirProfile()->updateOrCreate([], [
             'availability' => 'available',
             'max_capacity_kg' => 50,
             'last_latitude' => -6.93974,

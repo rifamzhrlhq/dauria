@@ -214,16 +214,16 @@ export default function LeafletMap({ map, className = "" }) {
                     instance.invalidateSize();
                     instance.setView([latitude, longitude], 17, { animate: true });
 
-                    if (!courierMarkerRef.current) {
-                        courierMarkerRef.current = L.marker(
+                    if (!kurirMarkerRef.current) {
+                        kurirMarkerRef.current = L.marker(
                             [latitude, longitude],
-                            { icon: courierIcon(), zIndexOffset: 1000 },
+                            { icon: kurirIcon(), zIndexOffset: 1000 },
                         ).addTo(instance);
                     } else {
-                        courierMarkerRef.current.setLatLng([latitude, longitude]);
+                        kurirMarkerRef.current.setLatLng([latitude, longitude]);
                     }
 
-                    courierMarkerRef.current
+                    kurirMarkerRef.current
                         .bindPopup("Lokasi Anda saat ini")
                         .openPopup();
                 }

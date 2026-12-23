@@ -7,7 +7,7 @@ import Pagination from "@/Components/Dauria/Pagination";
 const STATUS_TABS = [
     { value: "all", label: "Semua Setoran" },
     { value: "pending", label: "Menunggu Kurir" },
-    { value: "courier_assigned", label: "Kurir Ditugaskan" },
+    { value: "kurir_assigned", label: "Kurir Ditugaskan" },
     { value: "in_transit", label: "Dalam Perjalanan" },
     { value: "at_hub", label: "Di Sorting Hub" },
     { value: "verified", label: "Terverifikasi" },
@@ -34,7 +34,7 @@ function SubmissionCard({ item }) {
 
     const isSelfDropoff = ["self_dropoff", "dropoff"].includes(item.delivery_method);
     const task = item.current_task;
-    const hasCourier = task?.courier;
+    const hasCourier = task?.kurir;
 
     return (
         <article className="rounded-2xl border border-gray-100 bg-white p-5 shadow-[0_1px_3px_rgba(44,73,55,0.03)] transition hover:border-dauria-pine/20">
