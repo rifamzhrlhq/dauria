@@ -199,7 +199,7 @@ export default function PengelolaanStok({ stokTekstil = [] }) {
                 </div>
             </div>
 
-            {/* Modal Edit Stok (UC-32) */}
+            {/* Modal Edit Stok */}
             {editingStok && (
                 <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">
                     <div className="bg-white rounded-2xl shadow-xl max-w-lg w-full p-6 border border-[#E5DFD3]">

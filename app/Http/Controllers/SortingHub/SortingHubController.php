@@ -111,6 +111,14 @@ class SortingHubController extends Controller
         return redirect()->back()->with('success', 'Status formulir pendataan berhasil diperbarui.');
     }
 
+    public function pendataan(): Response
+    {
+        $formulirDiverifikasi = FormulirPendataanTekstil::with('konsumen')
+            ->where('status verifikasi', 'diverifikasi')
+            ->latest()
+            ->get();
+    }
+
     /**
      * Menginput data tekstil yang telah diverifikasi ke dalam inventaris terpusat.
      */

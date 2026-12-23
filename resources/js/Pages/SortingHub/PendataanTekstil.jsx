@@ -132,7 +132,7 @@ export default function PendataanTekstil({ verifiedFormulirs = [], stokTekstil =
                                 <select
                                     value={selectedFormId}
                                     onChange={handleFormSelect}
-                                    className="w-full bg-slate-100 border border-slate-300 rounded-lg p-2.5 text-sm text-slate-400 focus:ring-2 focus:ring-emerald-500"
+                                    className="w-full bg-slate-100 border border-slate-300 rounded-lg p-2.5 text-sm text-slate-900 focus:ring-2 focus:ring-emerald-500"
                                 >
                                     <option value="">-- Pilih Formulir Tekstil --</option>
                                     {verifiedFormulirs.map(f => (
@@ -149,7 +149,7 @@ export default function PendataanTekstil({ verifiedFormulirs = [], stokTekstil =
                                     <select
                                         value={data.kategori_material}
                                         onChange={e => setData('kategori_material', e.target.value)}
-                                        className="w-full bg-slate-100 border border-slate-300 rounded-lg p-2.5 text-sm text-slate-400 focus:ring-2 focus:ring-emerald-500"
+                                        className={`w-full bg-slate-100 border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-emerald-500 transition-colors ${data.kategori_material ? 'text-slate-400' : 'text-slate-900'}`}
                                     >
                                         <option value="Katun">Katun (Cotton)</option>
                                         <option value="Denim">Denim</option>
@@ -164,7 +164,7 @@ export default function PendataanTekstil({ verifiedFormulirs = [], stokTekstil =
                                     <select
                                         value={data.peruntukan}
                                         onChange={e => setData('peruntukan', e.target.value)}
-                                        className="w-full bg-slate-100 border border-slate-300 rounded-lg p-2.5 text-sm text-slate-400 focus:ring-2 focus:ring-emerald-500"
+                                        className={`w-full bg-slate-100 border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-emerald-500 transition-colors ${data.peruntukan ? 'text-slate-400' : 'text-slate-900'}`}
                                     >
                                         <option value="reuse">Daur Pakai (Reuse / Upcycle)</option>
                                         <option value="recycle">Daur Ulang (Recycle / Daur Ulang Serat)</option>
@@ -178,7 +178,7 @@ export default function PendataanTekstil({ verifiedFormulirs = [], stokTekstil =
                                     <select
                                         value={data.grade_kualitas}
                                         onChange={e => setData('grade_kualitas', e.target.value)}
-                                        className="w-full bg-slate-100 border border-slate-300 rounded-lg p-2.5 text-sm text-slate-400 focus:ring-2 focus:ring-emerald-500"
+                                        className={`w-full bg-slate-100 border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-emerald-500 transition-colors ${data.grade_kualitas ? 'text-slate-400' : 'text-slate-900'}`}
                                     >
                                         <option value="Grade A">Grade A (Sangat Layak / Utuh)</option>
                                         <option value="Grade B">Grade B (Bagus / Sedikit Noda)</option>
@@ -206,7 +206,7 @@ export default function PendataanTekstil({ verifiedFormulirs = [], stokTekstil =
                                         step="0.1"
                                         value={data.berat_bersih}
                                         onChange={e => setData('berat_bersih', e.target.value)}
-                                        className="w-full bg-slate-100 border border-slate-300 rounded-lg p-2.5 text-sm text-slate-400 focus:ring-2 focus:ring-emerald-500"
+                                        className="w-full bg-slate-100 border border-slate-300 rounded-lg p-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:ring-2 focus:ring-emerald-500"
                                         placeholder="12.0"
                                     />
                                 </div>
@@ -217,7 +217,7 @@ export default function PendataanTekstil({ verifiedFormulirs = [], stokTekstil =
                                         type="number"
                                         value={data.jumlah_item}
                                         onChange={e => setData('jumlah_item', e.target.value)}
-                                        className="w-full bg-slate-100 border border-slate-300 rounded-lg p-2.5 text-sm text-slate-400 focus:ring-2 focus:ring-emerald-500"
+                                        className="w-full bg-slate-100 border border-slate-300 rounded-lg p-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:ring-2 focus:ring-emerald-500"
                                         placeholder="10"
                                     />
                                 </div>
