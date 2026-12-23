@@ -16,7 +16,7 @@ export default defineConfig({
         strictPort: true,
         origin: "http://127.0.0.1:5173",
         cors: {
-            origin: ["http://dauria.id", "http://localhost", "http://127.0.0.1"],
+            origin: ["http://dauria.id", "http://localhost", "http://127.0.0.1", "http://127.0.0.1:8000"],
         },
         watch: {
             ignored: ["**/vendor/**", "**/node_modules/**", "**/storage/**"],

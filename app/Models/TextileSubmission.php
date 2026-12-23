@@ -2,11 +2,13 @@
 
 namespace App\Models;
 
+use App\Enums\CancelReason;
 use App\Enums\DeliveryMethod;
 use App\Enums\SubmissionStatus;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use LogicException;
@@ -29,6 +31,9 @@ class TextileSubmission extends Model
         'status',
         'points_awarded',
         'notes',
+        'cancel_reason',
+        'cancel_note',
+        'cancelled_at',
     ];
 
     protected function casts(): array
@@ -108,27 +113,43 @@ class TextileSubmission extends Model
         return (int) floor($weightInKg * $this->category->points_per_kg);
     }
 
-    /**
-     * Aturan BR-SUB-03: Membatalkan pengajuan sebelum dibawa kurir.
-     */
-    public function cancelByConsumer(): void
-{
-    if (! $this->status->isCancellable()) {
-        throw new LogicException('Pengajuan yang sudah dalam perjalanan atau selesai tidak dapat dibatalkan.');
+    public function pickupTasks(): HasMany
+    {
+        return $this->hasMany(PickupTask::class, 'textile_submission_id')->orderBy('id');
     }
 
-    DB::transaction(function () {
-        $this->update(['status' => SubmissionStatus::CANCELLED]);
+    public function currentPickupTask(): ?PickupTask
+    {
+        return $this->pickupTasks()
+            ->orderByRaw("CASE WHEN status IN ('assigned','on_the_way','delivering') THEN 0 ELSE 1 END")
+            ->orderByDesc('id')
+            ->first();
+    }
+    
+    public function cancelByConsumer(?CancelReason $reason = null, ?string $note = null): void
+    {
+        if (! $this->status->isCancellable()) {
+            throw new LogicException('Pengajuan yang sudah dalam perjalanan atau selesai tidak dapat dibatalkan.');
+        }
 
-        // tugas kurir yang masih berjalan ikut dibatalkan
-        PickupTask::where('textile_submission_id', $this->id)
-            ->whereIn('status', ['assigned', 'on_the_way'])
-            ->update([
-                'status' => 'cancelled',
+        $reason = $reason ?? CancelReason::CUSTOMER_CANCELLED;
+
+        DB::transaction(function () use ($reason, $note) {
+            $this->update([
+                'status' => SubmissionStatus::CANCELLED,
+                'cancel_reason' => $reason->value,
+                'cancel_note' => $note,
                 'cancelled_at' => now(),
-                'cancel_reason' => 'customer_cancelled',
-                'cancel_note' => 'Dibatalkan oleh konsumen',
             ]);
-    });
-}
+
+            PickupTask::where('textile_submission_id', $this->id)
+                ->whereIn('status', ['assigned', 'on_the_way'])
+                ->update([
+                    'status' => 'cancelled',
+                    'cancelled_at' => now(),
+                    'cancel_reason' => 'customer_cancelled',
+                    'cancel_note' => $reason->label() . ($note ? " - {$note}" : ''),
+                ]);
+        });
+    }
 }

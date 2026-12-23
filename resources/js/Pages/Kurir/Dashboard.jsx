@@ -178,12 +178,12 @@ export default function Dashboard({
 
             <h2
                 ref={tasksRef}
-                className="mb-3 mt-5 scroll-mt-24 text-sm font-bold text-dauria-pine"
+                className="mt-5 scroll-mt-24 text-sm font-bold text-dauria-pine"
             >
                 Tugas Penjemputan Hari Ini
             </h2>
             {groups[0]?.dateLabel && (
-                <p className="mb-3 mt-1 text-xs text-dauria-sage">
+                <p className="mt-1 text-xs text-dauria-sage">
                     {groups[0].dateLabel}
                 </p>
             )}

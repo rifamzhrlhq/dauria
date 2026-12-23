@@ -123,9 +123,13 @@ class PickupTask extends Model
                 // COMPLETED: status pengajuan tetap in_transit, hub yang memverifikasi
 
             if ($next === PickupStatus::COMPLETED) {
+                // Barang sudah diserahkan ke Sorting Hub
+                TextileSubmission::whereKey($task->textile_submission_id)
+                    ->update(['status' => SubmissionStatus::AT_HUB->value]);
+
                 CourierProfile::where('managed_account_id', $task->courier_id)
                     ->increment('total_completed');
-                    
+
                 $stillActiveToday = static::forCourier($task->courier_id)
                     ->active()->scheduledToday()->exists();
                 if (! $stillActiveToday) {

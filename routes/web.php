@@ -56,6 +56,7 @@ Route::prefix('konsumen')->name('konsumen.')->middleware(['auth', 'role:consumer
     Route::post('/support', [KonsumenBugReportController::class, 'store'])->name('support.store');
     Route::get('/account', [AccountSettingController::class, 'editConsumer'])->name('account.edit');
     Route::patch('/account', [AccountSettingController::class, 'updateConsumer'])->name('account.update');
+    Route::post('/submissions/{submission}/messages', [TextileSubmissionController::class, 'sendMessage'])->name('submissions.messages');
 });
 
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->group(function () {
@@ -124,6 +125,7 @@ Route::prefix('kurir')->name('kurir.')->middleware(['auth', 'role:courier'])->gr
     Route::post('/tasks/{task}/photos', [PickupTaskController::class, 'uploadPhoto'])->name('tasks.photos');
     Route::post('/tasks/{task}/cancel', [PickupTaskController::class, 'cancel'])->name('tasks.cancel');
     Route::post('/tasks/{task}/messages', [PickupTaskController::class, 'sendMessage'])->name('tasks.messages');
+    Route::get('/tasks/{task}/messages', [PickupTaskController::class, 'messages'])->name('tasks.messages.index');
     Route::post('/tasks/{task}/call-log', [PickupTaskController::class, 'logCall'])->name('tasks.call-log');
 
     Route::get('/history', [PickupHistoryController::class, 'index'])->name('history.index');

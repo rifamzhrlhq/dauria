@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import L from "leaflet";
 
 function pickupIcon({ order, isCurrent }) {
@@ -46,6 +46,9 @@ export default function LeafletMap({ map, className = "" }) {
     const waypointMarkersRef = useRef([]);
     const hubMarkerRef = useRef(null);
     const polylineRef = useRef(null);
+
+    const [locating, setLocating] = useState(false);
+    const [locateMessage, setLocateMessage] = useState(null);
 
     useEffect(() => {
         if (!containerRef.current || mapRef.current) return;
@@ -114,7 +117,7 @@ export default function LeafletMap({ map, className = "" }) {
             if (hubMarkerRef.current) instance.removeLayer(hubMarkerRef.current);
             hubMarkerRef.current = L.marker(
                 [map.destination.lat, map.destination.lng],
-                { icon: hubIcon() }
+                { icon: hubIcon() },
             ).addTo(instance);
 
             hubMarkerRef.current.bindPopup(`
@@ -130,7 +133,7 @@ export default function LeafletMap({ map, className = "" }) {
         if (map.courier?.hasLocation && !courierMarkerRef.current) {
             courierMarkerRef.current = L.marker(
                 [map.courier.lat, map.courier.lng],
-                { icon: courierIcon(), zIndexOffset: 1000 }
+                { icon: courierIcon(), zIndexOffset: 1000 },
             ).addTo(instance);
         }
 
@@ -167,24 +170,117 @@ export default function LeafletMap({ map, className = "" }) {
                 if (!mapRef.current) return;
 
                 if (!courierMarkerRef.current) {
-                    courierMarkerRef.current = L.marker(
-                        [latitude, longitude],
-                        { icon: courierIcon(), zIndexOffset: 1000 }
-                    ).addTo(mapRef.current);
+                    courierMarkerRef.current = L.marker([latitude, longitude], {
+                        icon: courierIcon(),
+                        zIndexOffset: 1000,
+                    }).addTo(mapRef.current);
                 } else {
                     courierMarkerRef.current.setLatLng([latitude, longitude]);
                 }
             },
             () => {},
-            { enableHighAccuracy: true, timeout: 10000, maximumAge: 5000 }
+            { enableHighAccuracy: true, timeout: 10000, maximumAge: 5000 },
         );
 
         return () => navigator.geolocation.clearWatch(watchId);
     }, []);
 
+    const locateMe = (e) => {
+        e?.preventDefault?.();
+        e?.stopPropagation?.();
+
+        if (!navigator.geolocation) {
+            setLocateMessage("Browser tidak mendukung geolocation.");
+            return;
+        }
+
+        // Cek secure context — geolocation butuh HTTPS atau localhost
+        if (typeof window !== "undefined" && !window.isSecureContext) {
+            setLocateMessage(
+                "GPS hanya bekerja di HTTPS atau localhost. Buka aplikasi via http://localhost atau HTTPS."
+            );
+            return;
+        }
+
+        setLocating(true);
+        setLocateMessage(null);
+
+        navigator.geolocation.getCurrentPosition(
+            (pos) => {
+                const { latitude, longitude } = pos.coords;
+                const instance = mapRef.current;
+
+                if (instance) {
+                    instance.invalidateSize();
+                    instance.setView([latitude, longitude], 17, { animate: true });
+
+                    if (!courierMarkerRef.current) {
+                        courierMarkerRef.current = L.marker(
+                            [latitude, longitude],
+                            { icon: courierIcon(), zIndexOffset: 1000 },
+                        ).addTo(instance);
+                    } else {
+                        courierMarkerRef.current.setLatLng([latitude, longitude]);
+                    }
+
+                    courierMarkerRef.current
+                        .bindPopup("Lokasi Anda saat ini")
+                        .openPopup();
+                }
+
+                setLocating(false);
+            },
+            (err) => {
+                setLocating(false);
+                const messages = {
+                    1: "Izin lokasi ditolak. Aktifkan izin lokasi di pengaturan browser.",
+                    2: "Lokasi tidak tersedia (sinyal GPS lemah).",
+                    3: "Waktu mendeteksi lokasi habis. Coba lagi.",
+                };
+                setLocateMessage(messages[err.code] || "Gagal mendeteksi lokasi.");
+            },
+            { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 },
+        );
+    };
+
     return (
-        <div className={`relative ${className}`}>
+        <div className={`relative isolate z-0 overflow-hidden ${className}`}>
             <div ref={containerRef} className="h-full w-full" />
+
+            {locateMessage && (
+                <div className="absolute bottom-16 right-4 z-[900] max-w-[240px] rounded-lg bg-white px-3 py-2 text-[11px] leading-relaxed text-rose-600 shadow-lg ring-1 ring-black/5">
+                    {locateMessage}
+                </div>
+            )}
+
+            <button
+                type="button"
+                onPointerDown={(e) => e.stopPropagation()}
+                onClick={locateMe}
+                disabled={locating}
+                title="Tampilkan lokasi saya"
+                className="absolute bottom-4 right-4 z-[900] inline-flex items-center gap-1.5 rounded-xl bg-white px-3 py-2 text-xs font-semibold text-dauria-pine shadow-lg ring-1 ring-black/5 transition hover:bg-dauria-cream disabled:opacity-60"
+            >
+                <svg
+                    className="h-4 w-4"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    strokeWidth={2}
+                >
+                    <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"
+                    />
+                    <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
+                    />
+                </svg>
+                {locating ? "Mencari…" : "Lokasi Saya"}
+            </button>
         </div>
     );
 }

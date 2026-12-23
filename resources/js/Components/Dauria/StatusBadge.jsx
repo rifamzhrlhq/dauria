@@ -10,12 +10,12 @@ const COLOR_MAP = {
 const STATUS_FALLBACK = {
     active: { label: "Aktif", color: "emerald" },
     suspended: { label: "Ditangguhkan", color: "rose" },
-    pending: { label: "Menunggu", color: "amber" },
+    pending: { label: "Menunggu", color: "slate" },
     courier_assigned: { label: "Kurir Ditugaskan", color: "blue" },
     in_transit: { label: "Dalam Perjalanan", color: "indigo" },
     verified: { label: "Terverifikasi", color: "emerald" },
     rejected: { label: "Ditolak", color: "rose" },
-    cancelled: { label: "Dibatalkan", color: "slate" },
+    cancelled: { label: "Dibatalkan", color: "rose" },
     open: { label: "Terbuka", color: "rose" },
     in_progress: { label: "Diproses", color: "amber" },
     resolved: { label: "Selesai", color: "emerald" },
@@ -29,6 +29,7 @@ const STATUS_FALLBACK = {
     delivering: { label: "Sedang Diantar", color: "indigo" },
     completed: { label: "Selesai", color: "emerald" },
     assigned: { label: "Ditugaskan", color: "amber" },
+    at_hub: { label: "Di Sorting Hub", color: "emerald" },
 };
 
 export default function StatusBadge({ status, label, color }) {

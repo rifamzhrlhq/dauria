@@ -10,6 +10,7 @@ enum SubmissionStatus: string
     case VERIFIED = 'verified';
     case REJECTED = 'rejected';
     case CANCELLED = 'cancelled';
+    case AT_HUB = 'at_hub';
 
     public function label(): string
     {
@@ -17,6 +18,7 @@ enum SubmissionStatus: string
             self::PENDING => 'Menunggu Konfirmasi',
             self::COURIER_ASSIGNED => 'Kurir Ditugaskan',
             self::IN_TRANSIT => 'Dalam Perjalanan ke Hub',
+            self::AT_HUB => 'Diterima di Sorting Hub',
             self::VERIFIED => 'Terverifikasi & Poin Masuk',
             self::REJECTED => 'Ditolak Hub',
             self::CANCELLED => 'Dibatalkan',
@@ -29,6 +31,7 @@ enum SubmissionStatus: string
             self::PENDING => 'amber',
             self::COURIER_ASSIGNED => 'blue',
             self::IN_TRANSIT => 'indigo',
+            self::AT_HUB => 'amber',
             self::VERIFIED => 'emerald',
             self::REJECTED => 'rose',
             self::CANCELLED => 'slate',
@@ -57,6 +60,7 @@ enum SubmissionStatus: string
             self::PENDING,
             self::COURIER_ASSIGNED,
             self::IN_TRANSIT,
+            self::AT_HUB,
         ];
     }
 

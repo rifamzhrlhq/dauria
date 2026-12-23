@@ -10,6 +10,7 @@ use App\Http\Controllers\Controller;
 use App\Models\PickupTask;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -148,6 +149,7 @@ class PickupTaskController extends Controller
                 'id' => $c->id,
                 'senderId' => $c->sender_id,
                 'senderName' => $c->sender?->name,
+                'isMine' => (int) $c->sender_id === (int) $request->user()->id, 
                 'message' => $c->message,
                 'at' => $c->created_at?->toIso8601String(),
             ]);
@@ -213,9 +215,22 @@ class PickupTaskController extends Controller
         $task->refresh();
 
         if ($task->status === \App\Enums\PickupStatus::COMPLETED) {
-            return redirect()->route('kurir.dashboard')
-                ->with('success', 'Selamat! Pesanan telah selesai. Terima kasih atas kerja keras Anda!');
+        // Cari tugas aktif lain untuk kurir ini hari ini
+        $nextTask = \App\Models\PickupTask::forCourier($request->user()->id)
+            ->active()
+            ->scheduledToday()
+            ->whereKeyNot($task->id)
+            ->orderBy('id')
+            ->first();
+
+        if ($nextTask) {
+            return redirect()->route('kurir.tasks.show', $nextTask->id)
+                ->with('success', 'Tugas selesai! Lanjut ke tugas berikutnya.');
         }
+
+        return redirect()->route('kurir.dashboard')
+            ->with('success', 'Selamat! Semua tugas hari ini selesai. Terima kasih atas kerja keras Anda!');
+    }
 
     return back()->with('success', 'Status tugas berhasil diperbarui.');
 }
@@ -356,6 +371,31 @@ class PickupTaskController extends Controller
 
         return back();
     }
+    
+    
+    /** FR-20 — mengambil pesan chat secara berkala */
+    public function messages(Request $request, PickupTask $task): JsonResponse
+    {
+        $this->ensureOwner($request, $task);
+
+        $messages = $task->communications()
+            ->where('type', 'chat')
+            ->with('sender:id,name')
+            ->orderBy('id')
+            ->get()
+            ->map(fn ($c) => [
+                'id' => $c->id,
+                'senderId' => $c->sender_id,
+                'senderName' => $c->sender?->name,
+                'isMine' => (int) $c->sender_id === (int) $request->user()->id,
+                'message' => $c->message,
+                'at' => $c->created_at?->toIso8601String(),
+            ])
+            ->values();
+
+        return response()->json($messages);
+    }
+
 
     /** FR-20 — log telepon */
     public function logCall(Request $request, PickupTask $task): RedirectResponse
