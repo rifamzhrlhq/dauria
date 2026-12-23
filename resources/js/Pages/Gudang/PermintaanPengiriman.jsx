@@ -78,7 +78,7 @@ export default function PermintaanPengiriman({ permintaanList, stokTersedia, pes
     return (
         <GudangLayout activeTab="permintaan">
             <div className="mb-6">
-                <h1 className="text-2xl font-bold text-[#1c4532]">Organisir Pengiriman & Matching Kebutuhan Mitra (FR-28, FR-29, FR-31)</h1>
+                <h1 className="text-2xl font-bold text-[#1c4532]">Organisir Pengiriman & Matching Kebutuhan Mitra </h1>
                 <p className="text-sm text-slate-600">Pencocokan stok tekstil gudang dengan formulir permintaan mitra serta penugasan jadwal pengiriman armada.</p>
             </div>
 

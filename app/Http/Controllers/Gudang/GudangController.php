@@ -17,7 +17,7 @@ use Illuminate\Support\Str;
 class GudangController extends Controller
 {
     /**
-     * Menampilkan dashboard dan manajemen stok inventaris gudang (FR-30, FR-37).
+     * Menampilkan dashboard dan manajemen stok inventaris gudang .
      */
     public function index(): Response
     {
@@ -28,7 +28,7 @@ class GudangController extends Controller
     }
 
     /**
-     * Mengorganisir/memperbarui data stok tekstil (FR-30 / UC-32).
+     * Mengorganisir/memperbarui data stok tekstil (.
      */
     public function updateStok(Request $request, $id): RedirectResponse
     {
@@ -48,7 +48,7 @@ class GudangController extends Controller
     }
 
     /**
-     * Menghapus data stok tekstil dari database (FR-30 Alternative Flow A2).
+     * Menghapus data stok tekstil dari database .
      */
     public function deleteDataTekstil($id): RedirectResponse
     {
@@ -59,7 +59,7 @@ class GudangController extends Controller
     }
 
     /**
-     * Melihat formulir permintaan dari mitra, mencocokkan stok, dan riwayat pesan chat (FR-28, FR-31, FR-32).
+     * Melihat formulir permintaan dari mitra, mencocokkan stok, dan riwayat pesan chat .
      */
     public function lihatFormulirPermintaan(): Response
     {
@@ -69,7 +69,7 @@ class GudangController extends Controller
 
         $stokTersedia = DataTekstil::where('status_stok', 'tersedia')->get();
 
-        // Ambil riwayat pesan komunikasi terintegrasi database (FR-32 / UC-34)
+        // Ambil riwayat pesan komunikasi terintegrasi database
         $pesanList = PesanKomunikasi::with(['sender', 'receiver'])
             ->orderBy('created_at', 'asc')
             ->get();
@@ -82,7 +82,7 @@ class GudangController extends Controller
     }
 
     /**
-     * Algoritma pencocokan kebutuhan tekstil mitra dengan stok gudang (FR-31 / UC-33).
+     * Algoritma pencocokan kebutuhan tekstil mitra dengan stok gudang .
      */
     public function cocokkanKebutuhanTekstil($permintaanId)
     {
@@ -100,7 +100,7 @@ class GudangController extends Controller
     }
 
     /**
-     * Mengorganisir pengiriman tekstil ke mitra (FR-29 / UC-31).
+     * Mengorganisir pengiriman tekstil ke mitra .
      */
     public function organisirPengiriman(Request $request): RedirectResponse
     {
@@ -132,7 +132,7 @@ class GudangController extends Controller
     }
 
     /**
-     * Menampilkan dan memverifikasi form pengaduan dari mitra (FR-34, FR-35, FR-36).
+     * Menampilkan dan memverifikasi form pengaduan dari mitra.
      */
     public function lihatPengaduan(): Response
     {
@@ -146,7 +146,7 @@ class GudangController extends Controller
     }
 
     /**
-     * Memverifikasi / Menolak pengaduan mitra (FR-35, FR-36 / UC-37, UC-38).
+     * Memverifikasi / Menolak pengaduan mitra .
      */
     public function eksekusiVerifikasiPengaduan(Request $request, $id): RedirectResponse
     {
@@ -177,7 +177,7 @@ class GudangController extends Controller
     }
 
     /**
-     * Mengirim pesan chat ke mitra dan menyimpannya ke database (FR-32 / UC-34).
+     * Mengirim pesan chat ke mitra dan menyimpannya ke database.
      */
     public function kirimPesanChat(Request $request): RedirectResponse
     {

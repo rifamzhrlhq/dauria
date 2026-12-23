@@ -76,7 +76,7 @@ class SortingHubController extends Controller
     }
 
     /**
-     * Membatalkan peringatan yang telah diterbitkan (Exception E1 di UC-26).
+     * Membatalkan peringatan yang telah diterbitkan .
      */
     public function batalkanPeringatan($id): RedirectResponse
     {
@@ -114,9 +114,13 @@ class SortingHubController extends Controller
     public function pendataan(): Response
     {
         $formulirDiverifikasi = FormulirPendataanTekstil::with('konsumen')
-            ->where('status verifikasi', 'diverifikasi')
+            ->where('status_verifikasi', 'diverifikasi')
             ->latest()
             ->get();
+        
+        return Inertia::render('SortingHub/VerifikasiTekstil', [ 
+            'formulirDiverifikasi' => $formulirDiverifikasi 
+        ]);
     }
 
     /**
