@@ -18,6 +18,9 @@ use Inertia\Response;
 
 class GudangController extends Controller
 {
+    /**
+     * Menampilkan dashboard dan manajemen stok inventaris gudang .
+     */
     public function index(): Response
     {
         $stokTekstil = WarehouseTextile::with('category')
@@ -42,6 +45,9 @@ class GudangController extends Controller
         ]);
     }
 
+    /**
+     * Mengorganisir/memperbarui data stok tekstil (.
+     */
     public function updateStok(Request $request, $id): RedirectResponse
     {
         $validated = $request->validate([
@@ -61,6 +67,9 @@ class GudangController extends Controller
         return redirect()->back()->with('success', 'Data stok tekstil berhasil diperbarui.');
     }
 
+    /**
+     * Menghapus data stok tekstil dari database .
+     */
     public function deleteDataTekstil($id): RedirectResponse
     {
         $stok = WarehouseTextile::findOrFail($id);
@@ -69,6 +78,9 @@ class GudangController extends Controller
         return redirect()->back()->with('success', 'Data stok tekstil berhasil dihapus.');
     }
 
+    /**
+     * Melihat formulir permintaan dari mitra, mencocokkan stok, dan riwayat pesan chat .
+     */
     public function lihatFormulirPermintaan(): Response
     {
         $permintaanList = MaterialRequest::with(['mitra', 'category', 'warehouseTextile', 'delivery'])
@@ -79,7 +91,8 @@ class GudangController extends Controller
             ->where('availability_status', '!=', 'out_of_stock')
             ->get();
 
-        $pesanList = WarehouseMessage::with('materialRequest')
+        // Ambil riwayat pesan komunikasi terintegrasi database
+        $pesanList = PesanKomunikasi::with(['sender', 'receiver'])
             ->orderBy('created_at', 'asc')
             ->get();
 
@@ -90,7 +103,10 @@ class GudangController extends Controller
         ]);
     }
 
-    public function cocokkanKebutuhanTekstil($permintaanId): JsonResponse
+    /**
+     * Algoritma pencocokan kebutuhan tekstil mitra dengan stok gudang .
+     */
+    public function cocokkanKebutuhanTekstil($permintaanId)
     {
         $permintaan = MaterialRequest::findOrFail($permintaanId);
 
@@ -106,6 +122,9 @@ class GudangController extends Controller
         ]);
     }
 
+    /**
+     * Mengorganisir pengiriman tekstil ke mitra .
+     */
     public function organisirPengiriman(Request $request): RedirectResponse
     {
         $request->validate([
@@ -138,6 +157,9 @@ class GudangController extends Controller
         return redirect()->back()->with('success', 'Pengiriman tekstil berhasil diorganisir dan dijadwalkan.');
     }
 
+    /**
+     * Menampilkan dan memverifikasi form pengaduan dari mitra.
+     */
     public function lihatPengaduan(): Response
     {
         $pengaduanList = MitraComplaint::with(['mitra', 'materialRequest', 'delivery'])
@@ -149,6 +171,9 @@ class GudangController extends Controller
         ]);
     }
 
+    /**
+     * Memverifikasi / Menolak pengaduan mitra .
+     */
     public function eksekusiVerifikasiPengaduan(Request $request, $id): RedirectResponse
     {
         $request->validate([
@@ -183,6 +208,9 @@ class GudangController extends Controller
         return redirect()->back()->with('success', 'Hasil verifikasi pengaduan berhasil disimpan.');
     }
 
+    /**
+     * Mengirim pesan chat ke mitra dan menyimpannya ke database.
+     */
     public function kirimPesanChat(Request $request): RedirectResponse
     {
         $request->validate([

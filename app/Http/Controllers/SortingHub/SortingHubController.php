@@ -129,6 +129,9 @@ class SortingHubController extends Controller
         return redirect()->back()->with('success', 'Peringatan berhasil diterbitkan kepada konsumen.');
     }
 
+    /**
+     * Membatalkan peringatan yang telah diterbitkan .
+     */
     public function batalkanPeringatan($id): RedirectResponse
     {
         $formulir = FormulirPendataanTekstil::findOrFail($id);
@@ -161,14 +164,13 @@ class SortingHubController extends Controller
 
     public function pendataan(): Response
     {
-        $verifiedFormulirs = FormulirPendataanTekstil::with('konsumen')
+        $formulirDiverifikasi = FormulirPendataanTekstil::with('konsumen')
             ->where('status_verifikasi', 'diverifikasi')
             ->latest()
             ->get();
-
-        return Inertia::render('SortingHub/PendataanTekstil', [
-            'verifiedFormulirs' => $verifiedFormulirs,
-            'stokTekstil' => DataTekstil::latest()->get(),
+        
+        return Inertia::render('SortingHub/VerifikasiTekstil', [ 
+            'formulirDiverifikasi' => $formulirDiverifikasi 
         ]);
     }
 
