@@ -1,23 +1,23 @@
 import React, { useState } from 'react';
 import GudangLayout from '@/Layouts/GudangLayout';
-import { useForm } from '@inertiajs/react';
+import { useForm, usePage } from '@inertiajs/react';
 
-export default function PermintaanPengiriman({ permintaanList = [], stokTersedia = [] }) {
+export default function PermintaanPengiriman({ permintaanList, stokTersedia, pesanList = [] }) {
+    const { auth } = usePage().props;
     const [selectedReq, setSelectedReq] = useState(null);
-    const [chatModal, setChatModal] = useState(false);
-    const [phoneModal, setPhoneModal] = useState(false);
-    const [chatMessages, setChatMessages] = useState([
-        { sender: 'Mitra', text: 'Halo Staf Gudang, kami memerlukan 20kg Katun Grade A untuk penyaluran reuse.', time: '09:15' },
-        { sender: 'Staf Gudang', text: 'Siap! Stok Katun Grade A di Rak A-01 tersedia. Kami jadwalkan pengiriman hari ini.', time: '09:20' }
-    ]);
-    const [newChatText, setNewChatText] = useState('');
+    const [activeChatReq, setActiveChatReq] = useState(null);
 
     const shipForm = useForm({
         permintaan_id: '',
         jadwal_pengiriman: '',
         rute_tujuan: '',
-        catatan_logistik: '',
         selected_tekstil_ids: [],
+    });
+
+    const chatForm = useForm({
+        receiver_id: '',
+        permintaan_id: '',
+        pesan: '',
     });
 
     const handleSelectPermintaan = (req) => {
@@ -25,9 +25,17 @@ export default function PermintaanPengiriman({ permintaanList = [], stokTersedia
         shipForm.setData({
             permintaan_id: req.id,
             jadwal_pengiriman: '',
-            rute_tujuan: `Fasilitas Mitra: ${req.mitra?.name || 'PT Tekstil Daur Ulang'}`,
-            catatan_logistik: 'Pengiriman armada truk gudang teragregasi.',
+            rute_tujuan: `Fasilitas Mitra: ${req.mitra?.name || 'Mitra'}`,
             selected_tekstil_ids: [],
+        });
+    };
+
+    const handleOpenChat = (req) => {
+        setActiveChatReq(req);
+        chatForm.setData({
+            receiver_id: req.mitra_id || req.mitra?.id || 2,
+            permintaan_id: req.id,
+            pesan: '',
         });
     };
 
@@ -52,270 +60,230 @@ export default function PermintaanPengiriman({ permintaanList = [], stokTersedia
 
     const handleSendChat = (e) => {
         e.preventDefault();
-        if (!newChatText.trim()) return;
+        if (!chatForm.data.pesan.trim()) return;
 
-        setChatMessages([...chatMessages, {
-            sender: 'Staf Gudang',
-            text: newChatText,
-            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-        }]);
-        setNewChatText('');
+        chatForm.post('/gudang/chat', {
+            preserveScroll: true,
+            onSuccess: () => {
+                chatForm.reset('pesan');
+            }
+        });
     };
 
-    // Filter stock matching selected requirement
-    const matchedStock = selectedReq
-        ? stokTersedia.filter(stok =>
-            stok.kategori_material === selectedReq.kategori_material &&
-            stok.peruntukan === selectedReq.peruntukan
-          )
-        : [];
-
-    const selectedStockObjects = stokTersedia.filter(stok => shipForm.data.selected_tekstil_ids.includes(stok.id));
-    const currentSelectedWeight = selectedStockObjects.reduce((acc, curr) => acc + (parseFloat(curr.berat_bersih) || 0), 0);
+    // Filter pesan terintegrasi dari database Models/PesanKomunikasi.php
+    const activeChatMessages = (pesanList || []).filter(
+        (msg) => String(msg.permintaan_id) === String(activeChatReq?.id)
+    );
 
     return (
         <GudangLayout activeTab="permintaan">
-            {/* Header Section */}
             <div className="mb-6">
-                <h1 className="text-2xl font-bold text-slate-800 tracking-tight">Permintaan & Matching Tekstil Mitra</h1>
-                <p className="text-xs text-slate-500 mt-1">
-                    Mengorganisir pengiriman, mencocokkan stok, dan komunikasi Mitra 
-                </p>
+                <h1 className="text-2xl font-bold text-[#1c4532]">Organisir Pengiriman & Matching Kebutuhan Mitra (FR-28, FR-29, FR-31)</h1>
+                <p className="text-sm text-slate-600">Pencocokan stok tekstil gudang dengan formulir permintaan mitra serta penugasan jadwal pengiriman armada.</p>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                {/* Left Column: Daftar Permintaan Mitra */}
-                <div className="lg:col-span-5 space-y-4">
-                    <div className="bg-white rounded-2xl border border-[#E5DFD3] p-4 shadow-sm">
-                        <div className="flex justify-between items-center mb-3 pb-2 border-b">
-                            <h2 className="font-bold text-sm text-[#1c4532]">Daftar Permintaan Mitra</h2>
-                            <span className="bg-[#1c4532]/10 text-[#1c4532] text-[10px] px-2 py-0.5 rounded-full font-bold">
-                                {permintaanList.length} Permintaan
-                            </span>
-                        </div>
-
-                        <div className="space-y-3">
-                            {permintaanList.map((req) => {
-                                const isSelected = selectedReq?.id === req.id;
-                                return (
-                                    <div
-                                        key={req.id}
-                                        className={`rounded-xl border p-3.5 transition-all cursor-pointer ${
-                                            isSelected
-                                                ? 'border-[#1c4532] bg-[#FAF7F2] ring-2 ring-[#1c4532]/20'
-                                                : 'border-[#E5DFD3] hover:border-[#1c4532]/50 bg-white'
-                                        }`}
-                                        onClick={() => handleSelectPermintaan(req)}
-                                    >
-                                        <div className="flex justify-between items-start mb-1.5">
-                                            <div>
-                                                <span className="font-bold text-xs text-[#1c4532]">{req.kode_permintaan}</span>
-                                                <div className="text-xs font-semibold text-slate-800">{req.mitra?.name || 'Mitra Daur Ulang'}</div>
-                                            </div>
-                                            <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase ${
-                                                req.status_permintaan === 'submitted' ? 'bg-amber-100 text-amber-800 border border-amber-200' :
-                                                req.status_permintaan === 'processing' ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' :
-                                                'bg-slate-100 text-slate-600'
-                                            }`}>
-                                                {req.status_permintaan}
-                                            </span>
-                                        </div>
-
-                                        <div className="text-xs text-slate-600 bg-white/80 p-2 rounded-lg border border-[#E5DFD3] my-2">
-                                            <div className="flex justify-between">
-                                                <span>Material: <strong className="text-slate-800">{req.kategori_material}</strong></span>
-                                                <span className="capitalize text-slate-500">Peruntukan: <strong>{req.peruntukan}</strong></span>
-                                            </div>
-                                            <div className="text-slate-500 mt-1">
-                                                Kebutuhan: <strong className="text-[#1c4532]">{req.jumlah_kebutuhan_kg} kg</strong>
-                                            </div>
-                                        </div>
-
-                                        <div className="flex justify-between items-center text-[11px] pt-1">
-                                            <span className="text-slate-400">Pilih untuk matching stok</span>
-                                            <span className="font-bold text-[#1c4532]">Organisir &rarr;</span>
-                                        </div>
-                                    </div>
-                                );
-                            })}
-                        </div>
-                    </div>
-                </div>
-
-                {/* Right Column: Matching Algorithm & Schedule Delivery */}
-                <div className="lg:col-span-7">
-                    <div className="bg-white rounded-2xl border border-[#E5DFD3] p-5 shadow-sm">
-                        {selectedReq ? (
-                            <div>
-                                <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b pb-3 mb-4 gap-2">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                {/* Permintaan Mitra */}
+                <div className="bg-white rounded-2xl border border-[#E5DFD3] shadow-xs p-5">
+                    <h2 className="text-lg font-bold text-[#1c4532] mb-4 border-b border-[#E5DFD3] pb-2">Daftar Formulir Permintaan Mitra</h2>
+                    <div className="space-y-3">
+                        {permintaanList?.map((req) => (
+                            <div key={req.id} className="border border-[#E5DFD3] bg-[#FAF7F2]/40 rounded-xl p-4 hover:border-[#1c4532] transition-all">
+                                <div className="flex justify-between items-start mb-2">
                                     <div>
-                                        <h2 className="font-bold text-base text-[#1c4532]">Organisir Pengiriman: {selectedReq.kode_permintaan}</h2>
-                                        <p className="text-xs text-slate-500">Mitra: <span className="font-bold text-slate-700">{selectedReq.mitra?.name}</span></p>
+                                        <span className="font-bold text-slate-800">{req.kode_permintaan}</span>
+                                        <p className="text-xs text-slate-500">Mitra: <span className="font-semibold text-slate-700">{req.mitra?.name}</span></p>
                                     </div>
-
-                                    {/* Action buttons for Chat & Phone */}
-                                    <div className="flex items-center space-x-2">
-                                        <button
-                                            type="button"
-                                            onClick={() => setChatModal(true)}
-                                            className="bg-[#1c4532]/10 hover:bg-[#1c4532]/20 text-[#1c4532] border border-[#1c4532]/30 px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center space-x-1"
-                                        >
-                                            <span>💬</span>
-                                            <span>Chat Mitra </span>
-                                        </button>
-                                    </div>
+                                    <span className="bg-amber-100 text-amber-800 border border-amber-300 text-xs px-2.5 py-0.5 rounded-full font-semibold uppercase">
+                                        {req.status_permintaan}
+                                    </span>
                                 </div>
-
-                                {/* Target vs Selected Weight Indicator */}
-                                <div className="bg-[#FAF7F2] rounded-xl p-3.5 border border-[#E5DFD3] mb-4 text-xs">
-                                    <div className="flex justify-between font-bold mb-1">
-                                        <span>Target Kebutuhan: {selectedReq.jumlah_kebutuhan_kg} kg</span>
-                                        <span className={currentSelectedWeight >= selectedReq.jumlah_kebutuhan_kg ? 'text-emerald-700 font-extrabold' : 'text-amber-700'}>
-                                            Terpilih: {currentSelectedWeight.toFixed(2)} kg
-                                        </span>
-                                    </div>
-                                    <div className="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
-                                        <div
-                                            className="bg-[#1c4532] h-2 rounded-full transition-all"
-                                            style={{ width: `${Math.min(100, (currentSelectedWeight / selectedReq.jumlah_kebutuhan_kg) * 100)}%` }}
-                                        ></div>
-                                    </div>
+                                <div className="text-xs text-slate-600 mb-3 bg-white p-2.5 rounded-lg border border-[#E5DFD3]">
+                                    Kebutuhan: <span className="font-bold text-[#1c4532]">{req.kategori_material} ({req.peruntukan})</span> - Target: <span className="font-bold text-slate-800">{req.jumlah_kebutuhan_kg} kg</span>
                                 </div>
-
-                                <form onSubmit={handleSubmitShipment} className="space-y-4 text-xs">
-                                    {/* Matching Inventory Selection */}
-                                    <div>
-                                        <label className="block font-bold text-slate-700 mb-2">
-                                            Daftar Stok Cocok di Gudang (Algoritma Matching Material: {selectedReq.kategori_material})
-                                        </label>
-                                        <div className="max-h-44 overflow-y-auto border border-[#E5DFD3] rounded-xl divide-y divide-slate-100 bg-[#FAF7F2]/40 p-2">
-                                            {matchedStock.length > 0 ? (
-                                                matchedStock.map((stok) => (
-                                                    <label key={stok.id} className="flex items-center space-x-3 p-2.5 hover:bg-white rounded-lg cursor-pointer transition">
-                                                        <input
-                                                            type="checkbox"
-                                                            checked={shipForm.data.selected_tekstil_ids.includes(stok.id)}
-                                                            onChange={() => handleCheckboxChange(stok.id)}
-                                                            className="rounded border-slate-300 text-[#1c4532] focus:ring-[#1c4532]"
-                                                        />
-                                                        <div className="flex-1">
-                                                            <div className="flex justify-between font-bold text-slate-800">
-                                                                <span>{stok.kode_batch} ({stok.grade_kualitas})</span>
-                                                                <span className="text-[#1c4532]">{stok.berat_bersih} kg</span>
-                                                            </div>
-                                                            <div className="text-[11px] text-slate-500">
-                                                                Rak: {stok.lokasi_rak_gudang || 'Rak Gudang Utama'} | Item: {stok.jumlah_item || 0} pcs
-                                                            </div>
-                                                        </div>
-                                                    </label>
-                                                ))
-                                            ) : (
-                                                <div className="p-4 text-center text-slate-400">
-                                                    Tidak ada stok tersedia yang cocok untuk material ini.
-                                                </div>
-                                            )}
-                                        </div>
-                                    </div>
-
-                                    {/* Dispatch Schedule & Route */}
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                        <div>
-                                            <label className="block font-bold text-slate-700 mb-1">Jadwal Pengiriman</label>
-                                            <input
-                                                type="datetime-local"
-                                                value={shipForm.data.jadwal_pengiriman}
-                                                onChange={(e) => shipForm.setData('jadwal_pengiriman', e.target.value)}
-                                                className="w-full border-slate-300 rounded-xl p-2.5 text-xs focus:ring-[#1c4532]"
-                                                required
-                                            />
-                                        </div>
-
-                                        <div>
-                                            <label className="block font-bold text-slate-700 mb-1">Rute / Alamat Tujuan Armada</label>
-                                            <input
-                                                type="text"
-                                                value={shipForm.data.rute_tujuan}
-                                                onChange={(e) => shipForm.setData('rute_tujuan', e.target.value)}
-                                                className="w-full border-slate-300 rounded-xl p-2.5 text-xs focus:ring-[#1c4532]"
-                                                required
-                                            />
-                                        </div>
-                                    </div>
-
-                                    <div>
-                                        <label className="block font-bold text-slate-700 mb-1">Catatan Logistik Pengiriman</label>
-                                        <textarea
-                                            value={shipForm.data.catatan_logistik}
-                                            onChange={(e) => shipForm.setData('catatan_logistik', e.target.value)}
-                                            className="w-full border-slate-300 rounded-xl p-2 text-xs"
-                                            rows="2"
-                                        ></textarea>
-                                    </div>
-
+                                <div className="flex flex-wrap items-center gap-2">
                                     <button
-                                        type="submit"
-                                        disabled={shipForm.processing || shipForm.data.selected_tekstil_ids.length === 0}
-                                        className="w-full bg-[#1c4532] hover:bg-[#153627] text-white font-bold py-3 rounded-xl text-xs transition shadow-md disabled:opacity-50"
+                                        onClick={() => handleSelectPermintaan(req)}
+                                        className="bg-[#1c4532] hover:bg-[#1c4532]/90 text-white text-xs px-3.5 py-2 rounded-lg font-semibold transition shadow-xs flex-1"
                                     >
-                                        Konfirmasi & Jadwalkan Pengiriman Armada
+                                        Organisir & Cocokkan Stok
                                     </button>
-                                </form>
+                                    <button
+                                        onClick={() => handleOpenChat(req)}
+                                        className="bg-emerald-50 hover:bg-emerald-100 text-[#1c4532] border border-[#1c4532]/30 text-xs px-3 py-2 rounded-lg font-semibold transition flex items-center space-x-1.5"
+                                    >
+                                        <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
+                                            <path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 9h12v2H6V9zm8 5H6v-2h8v2zm4-6H6V6h12v2z"/>
+                                        </svg>
+                                        <span>Chat Mitra</span>
+                                    </button>
+                                </div>
                             </div>
-                        ) : (
-                            <div className="text-center py-20 text-slate-400 text-xs">
-                                <span className="text-3xl block mb-2">🚚</span>
-                                Pilih salah satu formulir permintaan di sebelah kiri untuk mencocokkan stok dan mengorganisir jadwal pengiriman.
-                            </div>
-                        )}
+                        ))}
                     </div>
                 </div>
-            </div>
 
-            {/* Modal Chat Mitra */}
-            {chatModal && selectedReq && (
-                <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-                    <div className="bg-white rounded-2xl shadow-xl max-w-md w-full p-5 border border-[#E5DFD3] flex flex-col h-[480px]">
-                        <div className="flex justify-between items-center border-b pb-3">
+                {/* Form Organisir Pengiriman */}
+                <div className="bg-white rounded-2xl border border-[#E5DFD3] shadow-xs p-5">
+                    {selectedReq ? (
+                        <form onSubmit={handleSubmitShipment} className="space-y-4">
+                            <h2 className="text-lg font-bold text-[#1c4532] border-b border-[#E5DFD3] pb-2">Organisir Pengiriman: {selectedReq.kode_permintaan}</h2>
+
                             <div>
-                                <h3 className="font-bold text-sm text-[#1c4532]">Obrolan Chat: {selectedReq.mitra?.name}</h3>
-                                <span className="text-[10px] text-slate-400">Kebutuhan Kode: {selectedReq.kode_permintaan}</span>
+                                <label className="block text-xs font-semibold text-slate-700 mb-1">Jadwal Pengiriman Armada</label>
+                                <input
+                                    type="datetime-local"
+                                    value={shipForm.data.jadwal_pengiriman}
+                                    onChange={(e) => shipForm.setData('jadwal_pengiriman', e.target.value)}
+                                    className="w-full border-[#E5DFD3] rounded-xl text-sm p-2.5 bg-[#FAF7F2]/30 focus:border-[#1c4532]"
+                                    required
+                                />
                             </div>
-                            <button onClick={() => setChatModal(false)} className="text-slate-400 hover:text-slate-600 font-bold text-lg">&times;</button>
-                        </div>
 
-                        {/* Chat Messages Log */}
-                        <div className="flex-1 overflow-y-auto p-3 space-y-3 bg-[#FAF7F2] rounded-xl my-3 border border-[#E5DFD3] text-xs">
-                            {chatMessages.map((msg, idx) => (
-                                <div key={idx} className={`flex flex-col ${msg.sender === 'Staf Gudang' ? 'items-end' : 'items-start'}`}>
-                                    <div className={`p-2.5 rounded-xl max-w-[80%] ${
-                                        msg.sender === 'Staf Gudang'
-                                            ? 'bg-[#1c4532] text-white rounded-br-none'
-                                            : 'bg-white text-slate-800 border border-[#E5DFD3] rounded-bl-none'
-                                    }`}>
-                                        <div className="font-bold text-[10px] opacity-80 mb-0.5">{msg.sender}</div>
-                                        <div>{msg.text}</div>
-                                    </div>
-                                    <span className="text-[9px] text-slate-400 mt-1">{msg.time}</span>
+                            <div>
+                                <label className="block text-xs font-semibold text-slate-700 mb-1">Rute / Alamat Tujuan Mitra</label>
+                                <input
+                                    type="text"
+                                    value={shipForm.data.rute_tujuan}
+                                    onChange={(e) => shipForm.setData('rute_tujuan', e.target.value)}
+                                    className="w-full border-[#E5DFD3] rounded-xl text-sm p-2.5 bg-[#FAF7F2]/30 focus:border-[#1c4532]"
+                                    required
+                                />
+                            </div>
+
+                            <div>
+                                <label className="block text-xs font-semibold text-slate-700 mb-2">Pilih Item Tekstil Cocok (Matching Inventory)</label>
+                                <div className="max-h-48 overflow-y-auto border border-[#E5DFD3] rounded-xl divide-y divide-[#E5DFD3]">
+                                    {stokTersedia?.filter(stok => stok.kategori_material === selectedReq.kategori_material)?.map((stok) => (
+                                        <label key={stok.id} className="flex items-center space-x-3 p-3 text-xs hover:bg-[#FAF7F2] cursor-pointer">
+                                            <input
+                                                type="checkbox"
+                                                checked={shipForm.data.selected_tekstil_ids.includes(stok.id)}
+                                                onChange={() => handleCheckboxChange(stok.id)}
+                                                className="rounded text-[#1c4532] focus:ring-[#1c4532]"
+                                            />
+                                            <div>
+                                                <span className="font-bold text-slate-800">{stok.kode_batch}</span> ({stok.grade_kualitas}) - <span className="font-semibold text-[#1c4532]">{stok.berat_bersih} kg</span>
+                                            </div>
+                                        </label>
+                                    ))}
                                 </div>
-                            ))}
-                        </div>
+                            </div>
 
-                        {/* Chat Input Form */}
-                        <form onSubmit={handleSendChat} className="flex space-x-2">
-                            <input
-                                type="text"
-                                placeholder="Ketik pesan ke mitra..."
-                                value={newChatText}
-                                onChange={(e) => setNewChatText(e.target.value)}
-                                className="flex-1 border-slate-300 rounded-xl text-xs p-2.5 focus:ring-[#1c4532]"
-                            />
                             <button
                                 type="submit"
-                                className="bg-[#1c4532] text-white font-bold px-4 rounded-xl text-xs hover:bg-[#153627]"
+                                disabled={shipForm.processing}
+                                className="w-full bg-[#1c4532] hover:bg-[#1c4532]/90 text-white font-bold py-3 rounded-xl text-sm transition shadow-sm"
                             >
-                                Kirim
+                                Konfirmasi & Jadwalkan Pengiriman
                             </button>
                         </form>
+                    ) : (
+                        <div className="text-center py-16 text-slate-400 text-sm">
+                            Pilih salah satu permintaan di sebelah kiri untuk mencocokkan stok dan mengorganisir pengiriman.
+                        </div>
+                    )}
+                </div>
+            </div>
+
+            {/* Modal UI Chat Terintegrasi Database (Ukuran Modal ringkas & proporsional) */}
+            {activeChatReq && (
+                <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50 animate-fade-in">
+                    <div className="bg-white rounded-2xl shadow-xl max-w-lg w-full h-[520px] flex flex-col overflow-hidden border border-[#E5DFD3]">
+                        {/* Modal Header */}
+                        <div className="bg-[#1c4532] text-white p-4 flex items-center justify-between shadow-xs">
+                            <div className="flex items-center space-x-3">
+                                <div className="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center font-bold text-sm text-white">
+                                    {activeChatReq.mitra?.name?.charAt(0) || 'M'}
+                                </div>
+                                <div>
+                                    <h3 className="font-bold text-sm tracking-wide leading-tight">
+                                        {activeChatReq.mitra?.name || 'Mitra Recycler'}
+                                    </h3>
+                                    <div className="flex items-center space-x-1.5 text-[11px] text-emerald-200">
+                                        <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                                        <span>Form Permintaan: {activeChatReq.kode_permintaan}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <button
+                                onClick={() => setActiveChatReq(null)}
+                                className="text-white/80 hover:text-white p-1 rounded-lg hover:bg-white/10 transition"
+                            >
+                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            </button>
+                        </div>
+
+                        {/* Modal Body - Dynamic Message List from Database */}
+                        <div className="flex-1 bg-[#FAF7F2] p-4 overflow-y-auto space-y-3.5">
+                            {activeChatMessages.length > 0 ? (
+                                activeChatMessages.map((msg) => {
+                                    const isGudangSender = Number(msg.sender_id) === Number(auth?.user?.id || 1);
+                                    const formattedTime = new Date(msg.created_at).toLocaleTimeString([], {
+                                        hour: '2-digit',
+                                        minute: '2-digit',
+                                    });
+
+                                    return (
+                                        <div
+                                            key={msg.id}
+                                            className={`flex flex-col ${isGudangSender ? 'items-end' : 'items-start'}`}
+                                        >
+                                            <div className="text-[10px] text-slate-500 mb-1 px-1 font-semibold">
+                                                {isGudangSender ? 'Staf Gudang (Anda)' : (msg.sender?.name || 'Mitra')}
+                                            </div>
+                                            <div
+                                                className={`max-w-[80%] p-3 text-xs shadow-xs leading-relaxed ${
+                                                    isGudangSender
+                                                        ? 'bg-[#1c4532] text-white rounded-2xl rounded-tr-none'
+                                                        : 'bg-white text-slate-800 border border-[#E5DFD3] rounded-2xl rounded-tl-none'
+                                                }`}
+                                            >
+                                                <p>{msg.pesan}</p>
+                                                <div
+                                                    className={`text-[9px] mt-1 text-right font-mono ${
+                                                        isGudangSender ? 'text-emerald-200' : 'text-slate-400'
+                                                    }`}
+                                                >
+                                                    {formattedTime}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    );
+                                })
+                            ) : (
+                                <div className="h-full flex flex-col items-center justify-center text-center p-6 text-slate-400">
+                                    <p className="text-xs font-semibold text-slate-600 mb-1">Belum ada percakapan</p>
+                                    <p className="text-[11px]">Tulis pesan di bawah untuk menghubungi Mitra.</p>
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Modal Footer - Send Form */}
+                        <div className="p-3 bg-white border-t border-[#E5DFD3]">
+                            <form onSubmit={handleSendChat} className="flex space-x-2">
+                                <input
+                                    type="text"
+                                    value={chatForm.data.pesan}
+                                    onChange={(e) => chatForm.setData('pesan', e.target.value)}
+                                    placeholder="Ketik pesan logistik ke Mitra..."
+                                    className="flex-1 border border-[#E5DFD3] rounded-xl px-3.5 py-2.5 text-xs bg-[#FAF7F2]/30 focus:border-[#1c4532] focus:bg-white focus:outline-none"
+                                    required
+                                />
+                                <button
+                                    type="submit"
+                                    disabled={chatForm.processing}
+                                    className="bg-[#1c4532] hover:bg-[#1c4532]/90 text-white text-xs px-4 py-2.5 rounded-xl font-semibold transition-all shadow-xs flex items-center space-x-1.5 shrink-0"
+                                >
+                                    <span>Kirim</span>
+                                    <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
+                                        <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
+                                    </svg>
+                                </button>
+                            </form>
+                        </div>
                     </div>
                 </div>
             )}

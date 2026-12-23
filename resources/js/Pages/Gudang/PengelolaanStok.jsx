@@ -71,7 +71,7 @@ export default function PengelolaanStok({ stokTekstil = [] }) {
             </div>
 
             {/* Summary Statistics Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            {/* <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
                 <div className="bg-white rounded-2xl border border-[#E5DFD3] p-4 shadow-sm">
                     <div className="text-xs font-semibold text-slate-400">Total Batch Stok</div>
                     <div className="text-2xl font-extrabold text-[#1c4532] mt-1">{stokTekstil.length} Batch</div>
@@ -95,10 +95,10 @@ export default function PengelolaanStok({ stokTekstil = [] }) {
                     <div className="text-2xl font-extrabold text-amber-600 mt-1">4 Area Rak</div>
                     <div className="text-[11px] text-slate-500 mt-1">Rak A-01, B-03, C-02, D-01</div>
                 </div>
-            </div>
+            </div> */}
 
             {/* Filter and Controls */}
-            <div className="bg-white rounded-2xl border border-[#E5DFD3] p-4 shadow-sm mb-6 flex flex-col md:flex-row gap-3 justify-between items-center">
+            {/* <div className="bg-white rounded-2xl border border-[#E5DFD3] p-4 shadow-sm mb-6 flex flex-col md:flex-row gap-3 justify-between items-center">
                 <div className="w-full md:w-72">
                     <input
                         type="text"
@@ -121,7 +121,7 @@ export default function PengelolaanStok({ stokTekstil = [] }) {
                         <option value="Polyester">Polyester</option>
                     </select>
                 </div>
-            </div>
+            </div> */}
 
             {/* Main Inventory Table */}
             <div className="bg-white rounded-2xl border border-[#E5DFD3] shadow-sm overflow-hidden">

@@ -57,7 +57,7 @@ export default function VerifikasiPengaduan({ pengaduanList = [] }) {
             </div>
 
             {/* KPI Summary Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            {/* <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
                 <div className="bg-white rounded-2xl border border-[#E5DFD3] p-4 shadow-sm">
                     <div className="text-xs font-semibold text-slate-400">Total Pengaduan Masuk</div>
                     <div className="text-2xl font-extrabold text-[#1c4532] mt-1">{totalMasuk} Form</div>
@@ -81,7 +81,7 @@ export default function VerifikasiPengaduan({ pengaduanList = [] }) {
                     <div className="text-2xl font-extrabold text-rose-600 mt-1">{totalDitolak} Form</div>
                     <div className="text-[11px] text-slate-500 mt-1">Disertai alasan penolakan</div>
                 </div>
-            </div>
+            </div> */}
 
             {/* Complaints Main Table */}
             <div className="bg-white rounded-2xl border border-[#E5DFD3] shadow-sm overflow-hidden">
