@@ -37,7 +37,7 @@ class PickupTask extends Model
 
     public function kurir(): BelongsTo
     {
-        return $this->belongsTo(ManagedAccount::class, 'courier_id');
+        return $this->belongsTo(ManagedAccount::class, 'kurir_id');
     }
 
     public function statusLogs(): HasMany
@@ -57,7 +57,7 @@ class PickupTask extends Model
 
     public function scopeForKurir(Builder $q, int $kurirId): Builder
     {
-        return $q->where('courier_id', $kurirId);
+        return $q->where('kurir_id', $kurirId);
     }
 
     public function scopeActive(Builder $q): Builder
@@ -123,13 +123,17 @@ class PickupTask extends Model
                 // COMPLETED: status pengajuan tetap in_transit, hub yang memverifikasi
 
             if ($next === PickupStatus::COMPLETED) {
-                CourierProfile::where('managed_account_id', $task->courier_id)
+                // Barang sudah diserahkan ke Sorting Hub
+                TextileSubmission::whereKey($task->textile_submission_id)
+                    ->update(['status' => SubmissionStatus::AT_HUB->value]);
+
+                CourierProfile::where('managed_account_id', $task->kurir_id)
                     ->increment('total_completed');
                     
-                $stillActiveToday = static::forKurir($task->courier_id)
+                $stillActiveToday = static::forKurir($task->kurir_id)
                     ->active()->scheduledToday()->exists();
                 if (! $stillActiveToday) {
-                    CourierProfile::where('managed_account_id', $task->courier_id)
+                    CourierProfile::where('managed_account_id', $task->kurir_id)
                         ->update(['availability' => 'available']);
                 }
             }
@@ -178,10 +182,10 @@ class PickupTask extends Model
             TextileSubmission::whereKey($task->textile_submission_id)
                 ->update(['status' => $submissionStatus->value]);
                 
-            $stillActiveToday = static::forKurir($task->courier_id)
+            $stillActiveToday = static::forKurir($task->kurir_id)
                 ->active()->scheduledToday()->exists();
             if (! $stillActiveToday) {
-                CourierProfile::where('managed_account_id', $task->courier_id)
+                CourierProfile::where('managed_account_id', $task->kurir_id)
                     ->update(['availability' => 'available']);
             }
 

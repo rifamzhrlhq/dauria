@@ -16,14 +16,19 @@ class EnsureRole
     public function handle(Request $request, Closure $next, string ...$roles): Response
     {
         $user = $request->user();
-        $role = $user?->role instanceof \App\Enums\UserRole
-            ? $user->role->value
-            : (string) $user?->role;
+        // $role = $user?->role instanceof \App\Enums\UserRole
+        //     ? $user->role->value
+        //     : (string) $user?->role;
+        $role = (string) $user?->getRawOriginal('role');
 
         $roleAliases = [
             'konsumen' => 'konsumen',
+            'konsumen' => 'konsumen',
             'kurir' => 'kurir',
+            'kurir' => 'kurir',
+            'partner' => 'mitra',
             'mitra' => 'mitra',
+            'warehouse_staff' => 'staf_gudang',
             'staf_gudang' => 'staf_gudang',
         ];
         $role = $roleAliases[$role] ?? $role;

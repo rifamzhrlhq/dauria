@@ -88,7 +88,7 @@ class ManagedAccount extends Authenticatable
         return $this->hasMany(AccountOtp::class, 'managed_account_id');
     }
     
-    public function courierProfile(): HasOne
+    public function kurirProfile(): HasOne
     {
         return $this->hasOne(CourierProfile::class, 'managed_account_id');
     }
