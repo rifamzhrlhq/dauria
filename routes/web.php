@@ -48,9 +48,15 @@ Route::get('/', function () {
         'admin' => 'admin.dashboard',
         'mitra' => 'mitra.dashboard',
         'kurir' => 'kurir.dashboard',
+        'sorting_hub' => 'sortinghub.verifikasi',
+        'staf_gudang' => 'gudang.stok',
     ];
 
-    return redirect()->route($dashboardRoutes[Auth::user()->role] ?? 'login');
+    $role = Auth::user()->role instanceof \App\Enums\UserRole
+        ? Auth::user()->role->value
+        : (string) Auth::user()->role;
+
+    return redirect()->route($dashboardRoutes[$role] ?? 'login');
 })->name('home');
 
 Route::prefix('konsumen')->name('konsumen.')->middleware(['auth', 'role:konsumen'])->group(function () {
@@ -125,7 +131,7 @@ Route::prefix('mitra')->name('mitra.')->middleware(['auth', 'role:mitra'])->grou
     Route::patch('/account', [AccountSettingController::class, 'updateMitra'])->name('account.update');
 });
 
-Route::middleware(['auth', 'verified'])->prefix('sortinghub')->name('sortinghub.')->group(function () { 
+Route::middleware(['auth'])->prefix('sortinghub')->name('sortinghub.')->group(function () { 
 	Route::get('/verifikasi', [SortingHubController::class, 'index'])->name('verifikasi'); 
 	Route::post('/verifikasi/{id}', [SortingHubController::class, 'verifikasiTekstil'])->name('verifikasi.submit'); 
 	Route::post('/verifikasi/{id}/tolak', [SortingHubController::class, 'tolakVerifikasi'])->name('verifikasi.tolak'); 
@@ -136,7 +142,7 @@ Route::middleware(['auth', 'verified'])->prefix('sortinghub')->name('sortinghub.
 	Route::post('/pendataan/simpan', [SortingHubController::class, 'simpanDataTekstil'])->name('pendataan.simpan'); 
 });
 
-Route::middleware(['auth', 'verified'])->prefix('gudang')->name('gudang.')->group(function () { 
+Route::middleware(['auth'])->prefix('gudang')->name('gudang.')->group(function () { 
 	Route::get('/stok', [GudangController::class, 'index'])->name('stok'); 
 	Route::put('/stok/{id}', [GudangController::class, 'updateStok'])->name('stok.update'); 
 	Route::delete('/stok/{id}', [GudangController::class, 'deleteDataTekstil'])->name('stok.delete'); 

@@ -11,7 +11,7 @@ return new class extends Migration
         Schema::create('pengiriman_tekstil', function (Blueprint $table) {
             $table->id();
             $table->foreignId('permintaan_id')->constrained('formulir_permintaan_tekstil')->onDelete('cascade');
-            $table->foreignId('staf_gudang_id')->constrained('users')->onDelete('cascade');
+            $table->foreignId('staf_gudang_id')->constrained('managed_accounts')->onDelete('cascade');
             $table->string('kode_pengiriman')->unique();
             $table->dateTime('jadwal_pengiriman');
             $table->string('rute_tujuan');

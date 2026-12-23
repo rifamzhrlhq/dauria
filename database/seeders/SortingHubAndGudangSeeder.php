@@ -3,7 +3,8 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
-use App\Models\User;
+use App\Models\TextileSubmission;
+use App\Models\TextileCategory;
 use App\Models\FormulirPendataanTekstil;
 use App\Models\PeringatanKonsumen;
 use App\Models\DataTekstil;
@@ -11,6 +12,7 @@ use App\Models\FormulirPermintaanTekstil;
 use App\Models\PengirimanTekstil;
 use App\Models\FormulirPengaduan;
 use App\Models\PesanKomunikasi;
+use App\Models\ManagedAccount;
 
 class SortingHubAndGudangSeeder extends Seeder
 {
@@ -19,80 +21,159 @@ class SortingHubAndGudangSeeder extends Seeder
      */
     public function run(): void
     {
-        // 1. Akun Pengguna Pengujian (Konsumen, Sorting Hub, Staf Gudang, Mitra)
-        $konsumen = User::firstOrCreate(
+        $konsumen = ManagedAccount::firstOrCreate(
             ['email' => 'konsumen@dauria.com'],
             [
+                'account_code' => 'KON-002',
                 'name' => 'Konsumen Test',
+                'role' => 'konsumen',
+                'phone' => '081234567890',
+                'status' => 'active',
+                'points_balance' => 0,
+                'address' => 'Jl. Test No. 123, Bandung',
                 'password' => bcrypt('password123'),
                 'email_verified_at' => now(),
             ]
         );
 
-        $hubUser = User::firstOrCreate(
+        $hubUser = ManagedAccount::firstOrCreate(
             ['email' => 'hub@dauria.com'],
             [
+                'account_code' => 'HUB-002',
                 'name' => 'SH Rian Hidayat',
+                'role' => 'sorting_hub',
+                'phone' => '081298765432',
+                'status' => 'active',
+                'points_balance' => 0,
+                'address' => 'Jl. Sorting Hub No. 45, Bandung',
                 'password' => bcrypt('password123'),
                 'email_verified_at' => now(),
             ]
         );
 
-        $gudangUser = User::firstOrCreate(
+        $gudangUser = ManagedAccount::firstOrCreate(
             ['email' => 'gudang@dauria.com'],
             [
+                'account_code' => 'GUD-002',
                 'name' => 'Staf Gudang Budi',
+                'role' => 'staf_gudang',
+                'phone' => '081212345678',
+                'status' => 'active',
+                'points_balance' => 0,
+                'address' => 'Jl. Gudang No. 78, Bandung',
                 'password' => bcrypt('password123'),
                 'email_verified_at' => now(),
             ]
         );
 
-        $mitraUser = User::firstOrCreate(
+        $mitraUser = ManagedAccount::firstOrCreate(
             ['email' => 'mitra@dauria.com'],
             [
+                'account_code' => 'MIT-002',
                 'name' => 'Mitra Daur Ulang PT Tekstil',
+                'role' => 'mitra',
+                'phone' => '081276543210',
+                'status' => 'active',
+                'points_balance' => 0,
+                'address' => 'Jl. Mitra No. 90, Bandung',
                 'password' => bcrypt('password123'),
                 'email_verified_at' => now(),
             ]
         );
 
-        // 2. Sample Data Formulir Pendataan Tekstil (Sorting Hub)
-        $form1 = FormulirPendataanTekstil::firstOrCreate(
-            ['kode_formulir' => 'FORM-SH-001'],
+        // Pastikan minimal ada 1 kategori tekstil untuk foreign key textile_submissions
+        $categoryId = TextileCategory::query()->value('id');
+        if (! $categoryId) {
+            $category = TextileCategory::create([
+                'name' => 'Katun',
+                'description' => 'Pakaian dan kain berbahan dasar katun.',
+            ]);
+            $categoryId = $category->id;
+        }
+
+        // 1. Sample Textile Submissions dari Konsumen
+        $sub1 = TextileSubmission::firstOrCreate(
+            ['submission_code' => 'FORM-SH-001'],
             [
                 'konsumen_id' => $konsumen->id,
-                'estimasi_berat' => 12.50,
-                'berat_aktual' => 12.00,
-                'metode_pengiriman' => 'pengiriman_mandiri',
+                'textile_category_id' => $categoryId,
+                'delivery_method' => 'self_dropoff',
+                'estimated_weight_grams' => 12500, // 12.50 kg
+                'actual_weight_grams' => 12000,    // 12.00 kg
+                'pickup_address' => $konsumen->address,
+                'status' => 'verified',
+                'notes' => 'Pakaian katun bekas kondisi layak hasil verifikasi fisik',
+            ]
+        );
+
+        $sub2 = TextileSubmission::firstOrCreate(
+            ['submission_code' => 'FORM-SH-002'],
+            [
+                'konsumen_id' => $konsumen->id,
+                'textile_category_id' => $categoryId,
+                'delivery_method' => 'pickup',
+                'estimated_weight_grams' => 8000,  // 8.00 kg
+                'actual_weight_grams' => 4000,     // 4.00 kg
+                'pickup_address' => $konsumen->address,
+                'status' => 'pending',
+                'notes' => 'Estimasi berat tidak sesuai dengan hasil timbangan',
+            ]
+        );
+
+        $sub3 = TextileSubmission::firstOrCreate(
+            ['submission_code' => 'FORM-SH-003'],
+            [
+                'konsumen_id' => $konsumen->id,
+                'textile_category_id' => $categoryId,
+                'delivery_method' => 'self_dropoff',
+                'estimated_weight_grams' => 15000, // 15.00 kg
+                'actual_weight_grams' => 14800,    // 14.80 kg
+                'pickup_address' => $konsumen->address,
+                'status' => 'verified',
+                'notes' => 'Tekstil denim teruji siap didata',
+            ]
+        );
+
+        // 2. Sample Formulir Pendataan Tekstil yang merujuk ke TextileSubmission
+        $form1 = FormulirPendataanTekstil::firstOrCreate(
+            ['textile_submission_id' => $sub1->id],
+            [
+                'konsumen_id' => $sub1->konsumen_id,
+                'kode_formulir' => $sub1->submission_code,
+                'estimasi_berat' => $sub1->estimated_weight_grams / 1000,
+                'berat_aktual' => $sub1->actual_weight_grams / 1000,
+                'metode_pengiriman' => $sub1->delivery_method,
                 'status_verifikasi' => 'diverifikasi',
                 'status_transaksi' => 'selesai',
-                'catatan_tambahan' => 'Pakaian katun bekas kondisi layak hasil verifikasi fisik',
+                'catatan_tambahan' => $sub1->notes,
             ]
         );
 
         $form2 = FormulirPendataanTekstil::firstOrCreate(
-            ['kode_formulir' => 'FORM-SH-002'],
+            ['textile_submission_id' => $sub2->id],
             [
-                'konsumen_id' => $konsumen->id,
-                'estimasi_berat' => 8.00,
-                'berat_aktual' => 4.00,
-                'metode_pengiriman' => 'pickup_kurir',
+                'konsumen_id' => $sub2->konsumen_id,
+                'kode_formulir' => $sub2->submission_code,
+                'estimasi_berat' => $sub2->estimated_weight_grams / 1000,
+                'berat_aktual' => $sub2->actual_weight_grams / 1000,
+                'metode_pengiriman' => $sub2->delivery_method,
                 'status_verifikasi' => 'peringatan',
                 'status_transaksi' => 'dalam_proses',
-                'catatan_tambahan' => 'Estimasi berat tidak sesuai dengan hasil timbangan',
+                'catatan_tambahan' => $sub2->notes,
             ]
         );
 
         $form3 = FormulirPendataanTekstil::firstOrCreate(
-            ['kode_formulir' => 'FORM-SH-003'],
+            ['textile_submission_id' => $sub3->id],
             [
-                'konsumen_id' => $konsumen->id,
-                'estimasi_berat' => 15.00,
-                'berat_aktual' => 14.80,
-                'metode_pengiriman' => 'pengiriman_mandiri',
+                'konsumen_id' => $sub3->konsumen_id,
+                'kode_formulir' => $sub3->submission_code,
+                'estimasi_berat' => $sub3->estimated_weight_grams / 1000,
+                'berat_aktual' => $sub3->actual_weight_grams / 1000,
+                'metode_pengiriman' => $sub3->delivery_method,
                 'status_verifikasi' => 'diverifikasi',
                 'status_transaksi' => 'selesai',
-                'catatan_tambahan' => 'Tekstil denim teruji siap didata',
+                'catatan_tambahan' => $sub3->notes,
             ]
         );
 

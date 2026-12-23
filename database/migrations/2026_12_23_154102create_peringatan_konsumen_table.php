@@ -11,8 +11,8 @@ return new class extends Migration
         Schema::create('peringatan_konsumen', function (Blueprint $table) {
             $table->id();
             $table->foreignId('formulir_id')->constrained('formulir_pendataan_tekstil')->onDelete('cascade');
-            $table->foreignId('konsumen_id')->constrained('users')->onDelete('cascade');
-            $table->foreignId('sorting_hub_id')->constrained('users')->onDelete('cascade');
+            $table->foreignId('konsumen_id')->constrained('managed_accounts')->onDelete('cascade');
+            $table->foreignId('sorting_hub_id')->constrained('managed_accounts')->onDelete('cascade');
             $table->string('alasan_peringatan');
             $table->boolean('is_active')->default(true);
             $table->timestamps();

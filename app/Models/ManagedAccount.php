@@ -107,7 +107,8 @@ class ManagedAccount extends Authenticatable
             'konsumen' => 'konsumen.dashboard',
             'mitra' => 'mitra.dashboard',
             'kurir' => 'kurir.dashboard',
-            'staf_gudang' => 'staf_gudang.dashboard',
+            'sorting_hub' => 'sortinghub.verifikasi',
+            'staf_gudang' => 'gudang.stok',
             default => null,
         };
     }

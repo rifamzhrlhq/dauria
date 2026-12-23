@@ -10,8 +10,8 @@ return new class extends Migration
     {
         Schema::create('pesan_komunikasi', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('sender_id')->constrained('users')->onDelete('cascade');
-            $table->foreignId('receiver_id')->constrained('users')->onDelete('cascade');
+            $table->foreignId('sender_id')->constrained('managed_accounts')->onDelete('cascade');
+            $table->foreignId('receiver_id')->constrained('managed_accounts')->onDelete('cascade');
             $table->foreignId('permintaan_id')->nullable()->constrained('formulir_permintaan_tekstil')->onDelete('set null');
             $table->text('pesan');
             $table->timestamps();

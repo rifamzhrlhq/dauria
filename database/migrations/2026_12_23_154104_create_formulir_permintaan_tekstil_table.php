@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::create('formulir_permintaan_tekstil', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('mitra_id')->constrained('users')->onDelete('cascade');
+            $table->foreignId('mitra_id')->constrained('managed_accounts')->onDelete('cascade');
             $table->string('kode_permintaan')->unique();
             $table->string('kategori_material');
             $table->enum('peruntukan', ['reuse', 'recycle']);

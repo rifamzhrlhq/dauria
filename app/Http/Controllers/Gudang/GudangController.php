@@ -182,7 +182,7 @@ class GudangController extends Controller
     public function kirimPesanChat(Request $request): RedirectResponse
     {
         $request->validate([
-            'receiver_id' => 'required|exists:users,id',
+            'receiver_id' => 'required|exists:managed_accounts,id',
             'permintaan_id' => 'nullable|exists:formulir_permintaan_tekstil,id',
             'pesan' => 'required|string',
         ]);

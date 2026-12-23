@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::create('formulir_pengaduan', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('mitra_id')->constrained('users')->onDelete('cascade');
+            $table->foreignId('mitra_id')->constrained('managed_accounts')->onDelete('cascade');
             $table->foreignId('pengiriman_id')->constrained('pengiriman_tekstil')->onDelete('cascade');
             $table->string('kategori_masalah');
             $table->text('deskripsi_masalah');
