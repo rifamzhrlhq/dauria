@@ -11,11 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('courier_profiles', function (Blueprint $table) {
+        Schema::create('kurir_profiles', function (Blueprint $table) {
             $table->id();
             $table->foreignId('managed_account_id')->unique()->constrained('managed_accounts')->cascadeOnDelete();
             $table->string('work_area', 100)->nullable();
-            $table->string('availability', 20)->default('offline'); // available | busy | offline
+            $table->string('availability', 20)->default('offline');
             $table->string('vehicle_plate', 20)->nullable();
             $table->string('vehicle_type', 50)->nullable();
             $table->decimal('max_capacity_kg', 8, 2)->nullable();
@@ -33,6 +33,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('courier_profiles');
+        Schema::dropIfExists('kurir_profiles');
     }
 };

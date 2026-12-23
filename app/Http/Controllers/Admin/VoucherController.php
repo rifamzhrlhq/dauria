@@ -18,13 +18,13 @@ class VoucherController extends Controller
     {
         $vouchers = Voucher::latest()->get();
 
-        $partners = ManagedAccount::whereRaw('LOWER(role) = ?', ['mitra'])
+        $mitra = ManagedAccount::whereRaw('LOWER(role) = ?', ['mitra'])
             ->orderBy('name')
             ->get(['id', 'name', 'email']);
 
         return Inertia::render('Admin/Vouchers/Index', [
             'vouchers' => $vouchers,
-            'partners' => $partners,
+            'mitra' => $mitra,
         ]);
     }
 

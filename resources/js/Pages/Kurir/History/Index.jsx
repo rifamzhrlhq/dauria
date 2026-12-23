@@ -52,7 +52,7 @@ export default function HistoryIndex({ tasks, filter }) {
                                 </span>
                                 <StatusBadge status={t.status} label={t.statusLabel} />
                             </div>
-                            <h3 className="mt-2 text-sm font-bold text-gray-800">{t.consumerName}</h3>
+                            <h3 className="mt-2 text-sm font-bold text-gray-800">{t.konsumenName}</h3>
                             <p className="mt-0.5 line-clamp-1 text-xs text-gray-500">{t.address}</p>
 
                             <div className="mt-3 flex items-center justify-between text-xs">

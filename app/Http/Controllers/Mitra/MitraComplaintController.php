@@ -19,7 +19,7 @@ class MitraComplaintController extends BaseMitraController
         $mitra = $this->resolveMitra($request);
 
         $complaints = MitraComplaint::with(['materialRequest', 'delivery'])
-            ->where('partner_id', $mitra->id)
+            ->where('mitra_id', $mitra->id)
             ->latest()
             ->paginate(8)
             ->through(fn (MitraComplaint $c) => [
@@ -30,7 +30,7 @@ class MitraComplaintController extends BaseMitraController
                 'description' => $c->description,
                 'evidence_url' => $c->evidence_path ? asset('storage/' . $c->evidence_path) : null,
                 'status' => $c->status,
-                'warehouse_response' => $c->warehouse_response,
+                'gudang_response' => $c->gudang_response,
                 'request_code' => $c->materialRequest?->request_code,
                 'delivery_code' => $c->delivery?->delivery_code,
                 'created_at' => $c->created_at->format('d M Y H:i'),
@@ -40,8 +40,8 @@ class MitraComplaintController extends BaseMitraController
             'mitra' => $mitra,
             'complaints' => $complaints,
             'categories' => ComplaintCategory::options(),
-            'requests' => MaterialRequest::where('partner_id', $mitra->id)->latest()->get(['id', 'request_code', 'material_needed']),
-            'deliveries' => TextileDelivery::where('partner_id', $mitra->id)->latest()->get(['id', 'delivery_code', 'material_request_id']),
+            'requests' => MaterialRequest::where('mitra_id', $mitra->id)->latest()->get(['id', 'request_code', 'material_needed']),
+            'deliveries' => TextileDelivery::where('mitra_id', $mitra->id)->latest()->get(['id', 'delivery_code', 'material_request_id']),
             'prefill' => [
                 'delivery_id' => $request->query('delivery_id'),
                 'category' => $request->query('category', 'quantity_mismatch'),
@@ -64,7 +64,7 @@ class MitraComplaintController extends BaseMitraController
             : null;
 
         $complaint = MitraComplaint::create([
-            'partner_id' => $mitra->id,
+            'mitra_id' => $mitra->id,
             'material_request_id' => $data['material_request_id'] ?? $delivery?->material_request_id,
             'textile_delivery_id' => $delivery?->id,
             'category' => $data['category'],

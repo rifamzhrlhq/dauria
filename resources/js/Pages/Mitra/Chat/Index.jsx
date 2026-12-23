@@ -42,18 +42,18 @@ export default function WarehouseChatIndex({ messages = [], requests = [] }) {
                 <div className="flex-1 space-y-4 overflow-y-auto p-6">
                     {messages.length > 0 ? (
                         messages.map((msg) => {
-                            const isPartner = msg.sender_role === 'partner';
+                            const isMitra = msg.sender_role === 'mitra';
                             return (
                                 <div
                                     key={msg.id}
-                                    className={`flex flex-col ${isPartner ? 'items-end' : 'items-start'}`}
+                                    className={`flex flex-col ${isMitra ? 'items-end' : 'items-start'}`}
                                 >
                                     <span className="mb-1 text-[10px] font-medium text-dauria-sage">
                                         {msg.sender_name} • {msg.time}
                                     </span>
                                     <div
                                         className={`max-w-md rounded-2xl px-4 py-3 text-xs leading-relaxed ${
-                                            isPartner
+                                            isMitra
                                                 ? 'bg-dauria-pine text-white'
                                                 : 'border border-gray-100 bg-dauria-cream/65 text-gray-800'
                                         }`}
@@ -61,7 +61,7 @@ export default function WarehouseChatIndex({ messages = [], requests = [] }) {
                                         {msg.request_code && (
                                             <span
                                                 className={`mb-1.5 inline-block rounded px-1.5 py-0.5 font-mono text-[10px] font-bold ${
-                                                    isPartner
+                                                    isMitra
                                                         ? 'bg-white/15 text-white'
                                                         : 'bg-dauria-pine/10 text-dauria-pine'
                                                 }`}

@@ -36,7 +36,6 @@ class AuthenticatedSessionController extends Controller
 
         $user = $request->user();
 
-        // Akun belum diverifikasi: batalkan login, arahkan ke halaman OTP
         if ($user->status === AccountStatus::PENDING) {
             Auth::guard('web')->logout();
             $request->session()->regenerate();
@@ -54,7 +53,6 @@ class AuthenticatedSessionController extends Controller
 
         $route = $user->dashboardRoute();
 
-        // Role tanpa dashboard: jangan biarkan masuk (mencegah redirect loop)
         if (! $route) {
             Auth::guard('web')->logout();
             $request->session()->invalidate();
@@ -81,8 +79,8 @@ class AuthenticatedSessionController extends Controller
             ? $user->role->value
             : (string) $user?->role;
 
-        if (in_array($role, ['kurir', 'courier'], true)) {
-            $hasActiveToday = \App\Models\PickupTask::forCourier($user->id)
+        if (in_array($role, ['kurir', 'kurir'], true)) {
+            $hasActiveToday = \App\Models\PickupTask::forKurir($user->id)
                 ->active()
                 ->scheduledToday()
                 ->exists();

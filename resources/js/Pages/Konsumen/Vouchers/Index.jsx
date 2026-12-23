@@ -5,8 +5,8 @@ import StatusBadge from '@/Components/Dauria/StatusBadge';
 
 export default function VouchersIndex({ vouchers = [], redemptions = [] }) {
     const { props } = usePage();
-    const consumer = props.auth?.user || {};
-    const pointsBalance = Number(consumer.points_balance ?? 0);
+    const konsumen = props.auth?.user || {};
+    const pointsBalance = Number(konsumen.points_balance ?? 0);
     const [activeTab, setActiveTab] = useState('catalog');
 
     const catalogItems = vouchers?.data || (Array.isArray(vouchers) ? vouchers : []);
@@ -77,7 +77,7 @@ export default function VouchersIndex({ vouchers = [], redemptions = [] }) {
                                     <div>
                                         <div className="flex items-center justify-between gap-2">
                                             <span className="rounded-lg bg-dauria-cream px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-dauria-sage">
-                                                {voucher.partner_name}
+                                                {voucher.mitra_name}
                                             </span>
                                             <span className="text-[11px] font-medium text-gray-500">
                                                 Sisa kuota: {quota}
@@ -133,7 +133,7 @@ export default function VouchersIndex({ vouchers = [], redemptions = [] }) {
                             <div className="flex items-start justify-between gap-2">
                                 <div>
                                     <span className="text-[11px] font-semibold uppercase text-dauria-sage">
-                                        {item.voucher?.partner_name || 'Mitra Dauria'}
+                                        {item.voucher?.mitra_name || 'Mitra Dauria'}
                                     </span>
                                     <h3 className="text-sm font-bold text-dauria-pine">
                                         {item.voucher?.title || 'Voucher Reward'}

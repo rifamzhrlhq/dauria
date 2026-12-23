@@ -20,7 +20,6 @@ class AdminDashboardController extends Controller
         $totalSortedKg = round(CirculationAnalyticsLog::sum('sorted_weight_grams') / 1000, 1);
         $totalDistributedKg = round(CirculationAnalyticsLog::sum('distributed_weight_grams') / 1000, 1);
 
-        // Hitung seluruh akun pengguna aktif selain admin (konsumen, kurir, staf hub, mitra)
         $activeAccounts = ManagedAccount::whereRaw('LOWER(role) != ?', ['admin'])
             ->where('status', AccountStatus::ACTIVE)
             ->count();
@@ -31,11 +30,11 @@ class AdminDashboardController extends Controller
             'total_sorted_kg' => $totalSortedKg,
             'total_distributed_kg' => $totalDistributedKg,
             'active_accounts' => $activeAccounts,
-            'active_consumers' => ManagedAccount::whereRaw('LOWER(role) IN (?, ?)', ['konsumen', 'consumer'])
-                ->where('status', AccountStatus::ACTIVE)
+            'active_consumers' => ManagedAccount::whereRaw("LOWER(role) IN ('konsumen', 'konsumen')")
+                ->where('status', 'active')
                 ->count(),
-            'active_partners' => ManagedAccount::whereRaw('LOWER(role) IN (?, ?)', ['mitra', 'partner'])
-                ->where('status', AccountStatus::ACTIVE)
+            'active_mitra' => ManagedAccount::whereRaw("LOWER(role) IN ('mitra', 'mitra')")
+                ->where('status', 'active')
                 ->count(),
             'open_bugs' => BugReport::whereIn('status', [BugStatus::OPEN, BugStatus::IN_PROGRESS])->count(),
             'active_vouchers' => Voucher::where('is_active', true)->count(),
@@ -46,7 +45,7 @@ class AdminDashboardController extends Controller
             'stats' => $stats,
             'chartData' => CirculationAnalyticsLog::getRecentTrend(7),
             'recentBugs' => BugReport::with('reporter:id,name,role')
-                ->whereIn('status', [BugStatus::OPEN, BugStatus::IN_PROGRESS])
+                ->whereIn('status', ['open', 'in_progress'])
                 ->latest()
                 ->limit(5)
                 ->get(),

@@ -22,11 +22,11 @@ class DemoKurirSeeder extends Seeder
             return;
         }
 
-        $courier = ManagedAccount::firstOrCreate(
+        $kurir = ManagedAccount::firstOrCreate(
             ['email' => 'kurir@dauria.test'],
             [
                 'name' => 'Budi Santoso',
-                'phone' => '081200000001',
+                'phone' => '081223845470',
                 'password' => 'password',
                 'role' => UserRole::KURIR,
                 'status' => AccountStatus::ACTIVE,
@@ -34,7 +34,7 @@ class DemoKurirSeeder extends Seeder
             ],
         );
 
-        $courier->courierProfile()->updateOrCreate([], [
+        $kurir->kurirProfile()->updateOrCreate([], [
             'availability' => 'available',
             'max_capacity_kg' => 50,
             'last_latitude' => -6.93974,
@@ -42,13 +42,13 @@ class DemoKurirSeeder extends Seeder
             'last_location_at' => now(),
         ]);
 
-        $consumer = ManagedAccount::firstOrCreate(
+        $konsumen = ManagedAccount::firstOrCreate(
             ['email' => 'konsumen.demo@dauria.test'],
             [
                 'name' => 'Siti Rahma',
                 'phone' => '081200000002',
                 'password' => 'password',
-                'role' => UserRole::CONSUMER,
+                'role' => UserRole::KONSUMEN,
                 'status' => AccountStatus::ACTIVE,
                 'email_verified_at' => now(),
             ],
@@ -62,7 +62,7 @@ class DemoKurirSeeder extends Seeder
 
         foreach ($spots as [$address, $lat, $lng, $grams, $hour, $notes]) {
             $submission = TextileSubmission::create([
-                'consumer_id' => $consumer->id,
+                'konsumen_id' => $konsumen->id,
                 'textile_category_id' => $category->id,
                 'delivery_method' => DeliveryMethod::PICKUP,
                 'estimated_weight_grams' => $grams,

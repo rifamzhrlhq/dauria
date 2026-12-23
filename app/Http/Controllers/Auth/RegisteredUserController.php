@@ -30,10 +30,10 @@ class RegisteredUserController extends Controller
         return $digits;
     }
 
-    private function isPendingConsumer(ManagedAccount $account): bool
+    private function isPendingKonsumen(ManagedAccount $account): bool
     {
         return $account->status === AccountStatus::PENDING
-            && $account->role === UserRole::CONSUMER;
+            && $account->role === UserRole::KONSUMEN;
     }
 
     /**
@@ -41,13 +41,11 @@ class RegisteredUserController extends Controller
      */
     public function store(Request $request, OtpService $otp): RedirectResponse
     {
-        // Rapikan input dulu supaya validasi & cek duplikat memakai format yang sama
         $request->merge([
             'email' => strtolower(trim((string) $request->input('email'))),
             'phone' => $this->normalizePhone((string) $request->input('phone')),
         ]);
 
-        // Step 3: validasi kelengkapan & format (TANPA rule unique)
         $data = $request->validate([
             'name' => ['required', 'string', 'min:2', 'max:150', 'regex:/^[A-Za-z\s]+$/'],
             'email' => ['required', 'string', 'email', 'max:150'],
@@ -58,23 +56,21 @@ class RegisteredUserController extends Controller
             'phone.regex' => 'Gunakan nomor seluler Indonesia yang valid (diawali 08).',
         ]);
 
-        // Step 4: cek email/telepon sudah terdaftar
         $byEmail = ManagedAccount::where('email', $data['email'])->first();
         $byPhone = ManagedAccount::where('phone', $data['phone'])->first();
 
-        if ($byEmail && !$this->isPendingConsumer($byEmail)) {
+        if ($byEmail && !$this->isPendingKonsumen($byEmail)) {
             throw ValidationException::withMessages(['email' => 'Email sudah terdaftar.']);
         }
         if ($byPhone && $byPhone->id !== $byEmail?->id) {
             throw ValidationException::withMessages(['phone' => 'Nomor telepon sudah terdaftar.']);
         }
 
-        // Akun pending dengan email yang sama dipakai ulang
         if ($byEmail) {
             $byEmail->update([
                 'name' => $data['name'],
                 'phone' => $data['phone'],
-                'password' => $data['password'], // di-hash oleh cast 'hashed'
+                'password' => $data['password'],
             ]);
             $account = $byEmail;
         } else {
@@ -83,9 +79,8 @@ class RegisteredUserController extends Controller
                 'email' => $data['email'],
                 'phone' => $data['phone'],
                 'password' => $data['password'],
-                'role' => UserRole::CONSUMER,
+                'role' => UserRole::KONSUMEN,
                 'status' => AccountStatus::PENDING,
-                // email_verified_at sengaja kosong, diisi saat OTP benar
             ]);
         }
 

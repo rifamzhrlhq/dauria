@@ -16,12 +16,12 @@ class PickupHistoryController extends Controller
     {
         $filter = $request->string('status')->toString() ?: 'all';
 
-        $tasks = PickupTask::forCourier($request->user()->id)
+        $tasks = PickupTask::forKurir($request->user()->id)
             ->history()
             ->when(in_array($filter, ['completed', 'cancelled'], true),
                 fn ($q) => $q->where('status', $filter))
             ->with([
-                'submission.consumer:id,name',
+                'submission.konsumen:id,name',
                 'submission.category:id,name',
             ])
             ->orderByDesc('updated_at')
@@ -32,7 +32,7 @@ class PickupHistoryController extends Controller
                 'code' => $t->submission->submission_code,
                 'status' => $t->status->value,
                 'statusLabel' => $t->status->label(),
-                'consumerName' => $t->submission->consumer?->name,
+                'konsumenName' => $t->submission->konsumen?->name,
                 'categoryName' => $t->submission->category?->name,
                 'weightKg' => round($t->submission->estimated_weight_grams / 1000, 1),
                 'address' => $t->submission->pickup_address,
@@ -48,20 +48,18 @@ class PickupHistoryController extends Controller
         ]);
     }
 
-    /** FR-22 — detail riwayat */
-    public function show(Request $request, PickupTask $task): Response
+    public function show(Request $request, PickupTask $task): Response|\Illuminate\Http\RedirectResponse
     {
-        if ((int) $task->courier_id !== (int) $request->user()->id) {
+        if ((int) $task->kurir_id !== (int) $request->user()->id) {
             abort(403);
         }
 
         if (! in_array($task->status, [PickupStatus::COMPLETED, PickupStatus::CANCELLED], true)) {
-            // tugas aktif → arahkan ke detail aktif
             return to_route('kurir.tasks.show', $task->id);
         }
 
         $task->load([
-            'submission.consumer:id,name,phone',
+            'submission.konsumen:id,name,phone',
             'submission.category:id,name',
             'submission.sortingHub:id,name,address',
             'photos',
@@ -87,9 +85,9 @@ class PickupHistoryController extends Controller
                 'categoryName' => $task->submission->category?->name,
                 'sortingHubName' => $task->submission->sortingHub?->name,
             ],
-            'consumer' => [
-                'name' => $task->submission->consumer?->name,
-                'phone' => $task->submission->consumer?->phone,
+            'konsumen' => [
+                'name' => $task->submission->konsumen?->name,
+                'phone' => $task->submission->konsumen?->phone,
             ],
             'photos' => $task->photos->map(fn ($p) => [
                 'id' => $p->id,

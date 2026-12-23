@@ -14,7 +14,7 @@ return new class extends Migration
             $table->string('name', 150);
             $table->string('email', 150)->unique();
             $table->string('phone', 25)->nullable();
-            $table->enum('role', ['consumer', 'courier', 'sorting_hub', 'warehouse', 'partner', 'admin']);
+            $table->enum('role', ['konsumen', 'kurir', 'sorting_hub', 'staf_gudang', 'mitra', 'admin']);
             $table->enum('status', ['active', 'suspended', 'inactive'])->default('active');
             $table->text('suspended_reason')->nullable();
             $table->text('address')->nullable();
@@ -50,7 +50,7 @@ return new class extends Migration
             $table->id();
             $table->string('code', 50)->unique();
             $table->string('title', 150);
-            $table->string('partner_name', 100)->nullable();
+            $table->string('mitra_name', 100)->nullable();
             $table->text('description')->nullable();
             $table->unsignedInteger('points_required');
             $table->unsignedInteger('stock_quota')->default(0);

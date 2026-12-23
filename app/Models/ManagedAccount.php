@@ -43,12 +43,12 @@ class ManagedAccount extends Authenticatable
 
     public function textileSubmissions(): HasMany
     {
-        return $this->hasMany(TextileSubmission::class, 'consumer_id');
+        return $this->hasMany(TextileSubmission::class, 'konsumen_id');
     }
 
     public function voucherRedemptions(): HasMany
     {
-        return $this->hasMany(VoucherRedemption::class, 'consumer_id');
+        return $this->hasMany(VoucherRedemption::class, 'konsumen_id');
     }
 
     public function scopeFilter(Builder $query, array $filters): Builder
@@ -71,7 +71,7 @@ class ManagedAccount extends Authenticatable
     public function toggleStatus(): self
     {
         if ($this->status === AccountStatus::PENDING) {
-            return $this; // akun pending hanya aktif lewat verifikasi OTP
+            return $this;
         }
 
         $this->update([
@@ -88,14 +88,14 @@ class ManagedAccount extends Authenticatable
         return $this->hasMany(AccountOtp::class, 'managed_account_id');
     }
     
-    public function courierProfile(): HasOne
+    public function kurirProfile(): HasOne
     {
         return $this->hasOne(CourierProfile::class, 'managed_account_id');
     }
 
     public function pickupTasks(): HasMany
     {
-        return $this->hasMany(PickupTask::class, 'courier_id');
+        return $this->hasMany(PickupTask::class, 'kurir_id');
     }
     
     public function dashboardRoute(): ?string
@@ -104,9 +104,10 @@ class ManagedAccount extends Authenticatable
 
         return match ($role) {
             'admin' => 'admin.dashboard',
-            'konsumen', 'consumer' => 'konsumen.dashboard',
-            'mitra', 'partner' => 'mitra.dashboard',
-            'kurir', 'courier' => 'kurir.dashboard',
+            'konsumen' => 'konsumen.dashboard',
+            'mitra' => 'mitra.dashboard',
+            'kurir' => 'kurir.dashboard',
+            'staf_gudang' => 'staf_gudang.dashboard',
             default => null,
         };
     }

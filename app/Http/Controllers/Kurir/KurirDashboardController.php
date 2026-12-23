@@ -17,11 +17,11 @@ class KurirDashboardController extends Controller
     public function index(Request $request): Response
     {
         $user = $request->user();
-        $profile = $user->courierProfile()->firstOrCreate([]);
+        $profile = $user->kurirProfile()->firstOrCreate([]);
 
         $today = today();
 
-        $hasActiveTasks = PickupTask::forCourier($user->id)
+        $hasActiveTasks = PickupTask::forKurir($user->id)
             ->active()
             ->scheduledToday()
             ->exists();
@@ -30,16 +30,14 @@ class KurirDashboardController extends Controller
             $profile->update(['availability' => 'busy']);
             $profile->refresh();
         } elseif (! $hasActiveTasks && $profile->availability === 'busy') {
-            // Safety net: semua tugas hari ini selesai → otomatis online
             $profile->update(['availability' => 'available']);
             $profile->refresh();
         }
 
-        // FR-15: hanya tugas yang jadwalnya HARI INI
-        $tasks = PickupTask::forCourier($user->id)
+        $tasks = PickupTask::forKurir($user->id)
             ->active()
             ->whereHas('submission', fn ($q) => $q->whereDate('pickup_schedule', $today))
-            ->with(['submission.consumer:id,name,phone'])
+            ->with(['submission.konsumen:id,name,phone'])
             ->get()
             ->sortBy(fn ($t) => $t->submission->pickup_schedule
                 ? Carbon::parse($t->submission->pickup_schedule)->timestamp
@@ -49,15 +47,15 @@ class KurirDashboardController extends Controller
         $groups = collect($this->buildSessionGroups($tasks, $today));
 
         return Inertia::render('Kurir/Dashboard', [
-            'courier' => [
+            'kurir' => [
                 'name' => $user->name,
                 'availability' => $profile->availability,
             ],
             'stats' => [
                 'assigned' => $tasks->count(),
-                'completed' => PickupTask::forCourier($user->id)
+                'completed' => PickupTask::forKurir($user->id)
                     ->whereDate('completed_at', today())->count(),
-                'cancelled' => PickupTask::forCourier($user->id)
+                'cancelled' => PickupTask::forKurir($user->id)
                     ->whereDate('cancelled_at', today())->count(),
             ],
             'groups' => $groups,
@@ -97,8 +95,6 @@ class KurirDashboardController extends Controller
             $sessionStart = $date->copy()->setTime($def['start'], 0);
             $sessionEnd = $date->copy()->setTime($def['end'], 0);
 
-            // Sesi dianggap "masih bisa bertambah" bila sekarang berada
-            // di antara 1 jam sebelum mulai dan akhir sesi.
             $canStillGrow = $now->between(
                 $sessionStart->copy()->subHour(),
                 $sessionEnd
@@ -120,7 +116,7 @@ class KurirDashboardController extends Controller
                     'code' => $t->submission->submission_code,
                     'status' => $t->status->value,
                     'statusLabel' => $t->status->label(),
-                    'consumerName' => $t->submission->consumer?->name,
+                    'konsumenName' => $t->submission->konsumen?->name,
                     'address' => $t->submission->pickup_address,
                     'weightKg' => round($t->submission->estimated_weight_grams / 1000, 1),
                 ])->values(),
@@ -133,16 +129,15 @@ class KurirDashboardController extends Controller
     public function toggleAvailability(Request $request): RedirectResponse
     {
         $user = $request->user();
-        $profile = $user->courierProfile()->firstOrCreate([]);
+        $profile = $user->kurirProfile()->firstOrCreate([]);
 
-        $hasActiveTasks = PickupTask::forCourier($user->id)
+        $hasActiveTasks = PickupTask::forKurir($user->id)
             ->active()
             ->scheduledToday()
             ->exists();
 
         if ($hasActiveTasks) {
             $profile->update(['availability' => 'busy']);
-            return back()->with('error', 'Status tidak dapat diubah saat ada tugas aktif. Status otomatis Sibuk.');
         }
 
         return back();
@@ -155,7 +150,7 @@ class KurirDashboardController extends Controller
             'longitude' => ['required', 'numeric', 'between:-180,180'],
         ]);
 
-        $request->user()->courierProfile()->firstOrCreate([])->update([
+        $request->user()->kurirProfile()->firstOrCreate([])->update([
             'last_latitude' => $data['latitude'],
             'last_longitude' => $data['longitude'],
             'last_location_at' => now(),

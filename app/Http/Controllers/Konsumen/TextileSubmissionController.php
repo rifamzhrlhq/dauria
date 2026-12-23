@@ -25,18 +25,18 @@ class TextileSubmissionController extends BaseKonsumenController
 {
     public function index(Request $request): Response
     {
-        $consumer = $this->resolveConsumer($request);
+        $konsumen = $this->resolveKonsumen($request);
         $statusFilter = $request->query('status', 'all');
 
         $submissions = TextileSubmission::with([
                 'category',
                 'sortingHub:id,name,address,city',
-                'pickupTasks' => fn ($q) => $q->with('courier:id,name')
+                'pickupTasks' => fn ($q) => $q->with('kurir:id,name')
                     ->orderByRaw("CASE WHEN status IN ('assigned','on_the_way','delivering') THEN 0 ELSE 1 END")
                     ->orderByDesc('id')
                     ->limit(1),
             ])
-            ->forConsumer($consumer->id)
+            ->forKonsumen($konsumen->id)
             ->filterStatus($statusFilter)
             ->latest()
             ->paginate(10)
@@ -59,9 +59,9 @@ class TextileSubmissionController extends BaseKonsumenController
                     'id' => $s->pickupTasks->first()->id,
                     'status' => $s->pickupTasks->first()->status->value,
                     'status_label' => $s->pickupTasks->first()->status->label(),
-                    'courier' => $s->pickupTasks->first()->courier ? [
-                        'id' => $s->pickupTasks->first()->courier->id,
-                        'name' => $s->pickupTasks->first()->courier->name,
+                    'kurir' => $s->pickupTasks->first()->kurir ? [
+                        'id' => $s->pickupTasks->first()->kurir->id,
+                        'name' => $s->pickupTasks->first()->kurir->name,
                     ] : null,
                 ] : null,
             ]);
@@ -77,10 +77,10 @@ class TextileSubmissionController extends BaseKonsumenController
 
     public function create(Request $request): Response
     {
-        $consumer = $this->resolveConsumer($request);
+        $konsumen = $this->resolveKonsumen($request);
 
         return Inertia::render('Konsumen/Submissions/Create', [
-            'consumer' => $consumer->only(['id', 'name', 'points_balance']),
+            'konsumen' => $konsumen->only(['id', 'name', 'points_balance']),
             'categories' => TextileCategory::where('is_active', true)
                 ->orderBy('name', 'asc')
                 ->get(),
@@ -95,7 +95,7 @@ class TextileSubmissionController extends BaseKonsumenController
 
     public function store(StoreTextileSubmissionRequest $request): RedirectResponse
     {
-        $consumer = $this->resolveConsumer($request);
+        $konsumen = $this->resolveKonsumen($request);
         $validated = $request->validated();
 
         $photoPath = null;
@@ -104,7 +104,7 @@ class TextileSubmissionController extends BaseKonsumenController
         }
 
         $submission = TextileSubmission::create([
-            'consumer_id' => $consumer->id,
+            'konsumen_id' => $konsumen->id,
             'textile_category_id' => $validated['textile_category_id'],
             'sorting_hub_id' => $validated['sorting_hub_id'] ?? null,
             'delivery_method' => $validated['delivery_method'],
@@ -167,8 +167,8 @@ class TextileSubmissionController extends BaseKonsumenController
 
         $task = $submission->currentPickupTask();
         $task?->load([
-            'courier:id,name,phone',
-            'courier.courierProfile',
+            'kurir:id,name,phone',
+            'kurir.kurirProfile',
             'photos',
             'statusLogs.changedBy:id,name',
         ]);
@@ -205,12 +205,12 @@ class TextileSubmissionController extends BaseKonsumenController
                 'cancelNote' => $task->cancel_note,
                 'canChat' => in_array($task->status->value, ['assigned','on_the_way','delivering'], true),
             ] : null,
-            'courier' => $task?->courier ? [
-                'id' => $task->courier->id,
-                'name' => $task->courier->name,
-                'phone' => $task->courier->phone,
-                'vehicleType' => $task->courier->courierProfile?->vehicle_type,
-                'vehiclePlate' => $task->courier->courierProfile?->vehicle_plate,
+            'kurir' => $task?->kurir ? [
+                'id' => $task->kurir->id,
+                'name' => $task->kurir->name,
+                'phone' => $task->kurir->phone,
+                'vehicleType' => $task->kurir->kurirProfile?->vehicle_type,
+                'vehiclePlate' => $task->kurir->kurirProfile?->vehicle_plate,
             ] : null,
             'photos' => $task ? $task->photos->map(fn ($p) => [
                 'id' => $p->id,
@@ -280,7 +280,7 @@ class TextileSubmissionController extends BaseKonsumenController
     
     private function ensureOwner(Request $request, TextileSubmission $submission): void
     {
-        if ((int) $submission->consumer_id !== (int) $request->user()->id) {
+        if ((int) $submission->konsumen_id !== (int) $request->user()->id) {
             abort(403);
         }
     }  

@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 
 abstract class BaseKonsumenController extends Controller
 {
-    protected function resolveConsumer(Request $request): ManagedAccount
+    protected function resolveKonsumen(Request $request): ManagedAccount
     {
         $user = $request->user();
 
@@ -17,17 +17,16 @@ abstract class BaseKonsumenController extends Controller
             abort(403, 'Silakan login terlebih dahulu.');
         }
 
-        $consumer = ManagedAccount::where('id', $user->id)
+        $konsumen = ManagedAccount::where('id', $user->id)
             ->whereIn('role', [
-                UserRole::CONSUMER->value,
                 UserRole::KONSUMEN->value,
             ])
             ->first();
 
-        if (! $consumer) {
+        if (! $konsumen) {
             abort(403, 'Akun Anda tidak memiliki akses sebagai konsumen.');
         }
 
-        return $consumer;
+        return $konsumen;
     }
 }

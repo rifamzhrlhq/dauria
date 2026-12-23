@@ -5,7 +5,7 @@ namespace App\Enums;
 enum SubmissionStatus: string
 {
     case PENDING = 'pending';
-    case COURIER_ASSIGNED = 'courier_assigned';
+    case KURIR_ASSIGNED = 'kurir_assigned';
     case IN_TRANSIT = 'in_transit';
     case VERIFIED = 'verified';
     case REJECTED = 'rejected';
@@ -16,7 +16,7 @@ enum SubmissionStatus: string
     {
         return match ($this) {
             self::PENDING => 'Menunggu Konfirmasi',
-            self::COURIER_ASSIGNED => 'Kurir Ditugaskan',
+            self::KURIR_ASSIGNED => 'Kurir Ditugaskan',
             self::IN_TRANSIT => 'Dalam Perjalanan ke Hub',
             self::AT_HUB => 'Diterima di Sorting Hub',
             self::VERIFIED => 'Terverifikasi & Poin Masuk',
@@ -29,7 +29,7 @@ enum SubmissionStatus: string
     {
         return match ($this) {
             self::PENDING => 'amber',
-            self::COURIER_ASSIGNED => 'blue',
+            self::KURIR_ASSIGNED => 'blue',
             self::IN_TRANSIT => 'indigo',
             self::AT_HUB => 'amber',
             self::VERIFIED => 'emerald',
@@ -45,7 +45,7 @@ enum SubmissionStatus: string
     {
         return in_array($this, [
             self::PENDING,
-            self::COURIER_ASSIGNED,
+            self::KURIR_ASSIGNED,
         ], true);
     }
 
@@ -58,7 +58,7 @@ enum SubmissionStatus: string
     {
         return [
             self::PENDING,
-            self::COURIER_ASSIGNED,
+            self::KURIR_ASSIGNED,
             self::IN_TRANSIT,
             self::AT_HUB,
         ];

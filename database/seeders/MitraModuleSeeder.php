@@ -18,15 +18,15 @@ class MitraModuleSeeder extends Seeder
     public function run(): void
     {
         $mitra = ManagedAccount::firstOrCreate(
-            ['email' => 'mitra@dauria.id'],
+            ['account_code' => 'MTR-001'],
             [
-                'account_code' => 'MTR-001',
-                'name' => 'PT Sirkular Tekstil Nusantara',
-                'phone' => '0812-3456-7890',
+                'email' => 'mitra@ecotekstil.co.id',
+                'name' => 'PT Eco Tekstil Nusantara',
+                'phone' => '0227501122',
                 'role' => UserRole::MITRA,
                 'status' => AccountStatus::ACTIVE,
-                'address' => 'Kawasan Industri Tekstil Kav. 14, Bandung',
-                'password' => Hash::make('password'),
+                'address' => 'Kawasan Industri Rancaekek',
+                'password' => Hash::make('password123'),
             ]
         );
 
@@ -88,11 +88,10 @@ class MitraModuleSeeder extends Seeder
             ]
         );
 
-        // Permintaan aktif dalam pengiriman
         $req1 = MaterialRequest::updateOrCreate(
             ['request_code' => 'REQ-2026-101'],
             [
-                'partner_id' => $mitra->id,
+                'mitra_id' => $mitra->id,
                 'warehouse_textile_id' => $stok1->id,
                 'textile_category_id' => $catAtasan->id,
                 'request_type' => 'reuse',
@@ -106,11 +105,10 @@ class MitraModuleSeeder extends Seeder
             ]
         );
 
-        // Permintaan sedang diproses gudang
         MaterialRequest::updateOrCreate(
             ['request_code' => 'REQ-2026-102'],
             [
-                'partner_id' => $mitra->id,
+                'mitra_id' => $mitra->id,
                 'warehouse_textile_id' => $stok2->id,
                 'textile_category_id' => $catPerca->id,
                 'request_type' => 'recycle',
@@ -124,11 +122,10 @@ class MitraModuleSeeder extends Seeder
             ]
         );
 
-        // Reservasi stok kosong
         MaterialRequest::updateOrCreate(
             ['request_code' => 'RSV-2026-014'],
             [
-                'partner_id' => $mitra->id,
+                'mitra_id' => $mitra->id,
                 'warehouse_textile_id' => null,
                 'textile_category_id' => $catDenim->id,
                 'request_type' => 'reuse',
@@ -146,8 +143,8 @@ class MitraModuleSeeder extends Seeder
             ['delivery_code' => 'SHP-2026-088'],
             [
                 'material_request_id' => $req1->id,
-                'partner_id' => $mitra->id,
-                'courier_name' => 'Armada Logistik Dauria #04 (Budi Santoso)',
+                'mitra_id' => $mitra->id,
+                'kurir_name' => 'Armada Logistik Dauria #04 (Budi Santoso)',
                 'route_info' => 'Gudang Pusat Cibiru → Kawasan Industri Tekstil Bandung',
                 'scheduled_at' => now()->subHours(3),
                 'status' => 'received',
@@ -156,10 +153,10 @@ class MitraModuleSeeder extends Seeder
         );
 
         WarehouseMessage::firstOrCreate(
-            ['partner_id' => $mitra->id, 'message' => 'Halo Mitra, pengiriman REQ-2026-101 sebanyak 80 pcs katun sudah tiba di pos penerima. Silakan lakukan verifikasi fisik ya.'],
+            ['mitra_id' => $mitra->id, 'message' => 'Halo Mitra, pengiriman REQ-2026-101 sebanyak 80 pcs katun sudah tiba di pos penerima. Silakan lakukan verifikasi fisik ya.'],
             [
                 'material_request_id' => $req1->id,
-                'sender_role' => 'warehouse',
+                'sender_role' => 'staf_gudang',
                 'sender_name' => 'Staf Gudang - Raka Pratama',
                 'is_read' => false,
             ]

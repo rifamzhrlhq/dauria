@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('textile_submissions', function (Blueprint $table) {
             $table->id();
             $table->string('submission_code', 40)->unique();
-            $table->foreignId('consumer_id')->constrained('managed_accounts')->cascadeOnDelete();
+            $table->foreignId('konsumen_id')->constrained('managed_accounts')->cascadeOnDelete();
             $table->foreignId('textile_category_id')->constrained('textile_categories')->restrictOnDelete();
             $table->foreignId('sorting_hub_id')->nullable()->constrained('sorting_hubs')->nullOnDelete();
             $table->string('delivery_method', 30);

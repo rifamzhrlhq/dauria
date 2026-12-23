@@ -16,9 +16,9 @@ class KonsumenBugReportController extends BaseKonsumenController
 {
     public function index(Request $request): Response
     {
-        $consumer = $this->resolveConsumer($request);
+        $konsumen = $this->resolveKonsumen($request);
 
-        $reports = BugReport::where('reporter_id', $consumer->id)
+        $reports = BugReport::where('reporter_id', $konsumen->id)
             ->latest()
             ->paginate(10);
 
@@ -30,13 +30,13 @@ class KonsumenBugReportController extends BaseKonsumenController
 
     public function store(StoreBugReportRequest $request): RedirectResponse
     {
-        $consumer = $this->resolveConsumer($request);
+        $konsumen = $this->resolveKonsumen($request);
 
         $ticketCode = 'TKT-' . now()->format('Ymd') . '-' . strtoupper(Str::random(4));
 
         BugReport::create([
             'ticket_code' => $ticketCode,
-            'reporter_id' => $consumer->id,
+            'reporter_id' => $konsumen->id,
             'title' => $request->validated('title'),
             'description' => $request->validated('description'),
             'severity' => $request->validated('severity'),

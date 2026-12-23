@@ -1,5 +1,4 @@
-// Tambahkan method berikut di dalam app/Http/Controllers/AccountSettingController.php
-public function editPartner()
+public function editMitra()
 {
     $account = \App\Models\ManagedAccount::where('role', \App\Enums\UserRole::MITRA)
         ->orderBy('id')
@@ -10,7 +9,7 @@ public function editPartner()
     ]);
 }
 
-public function updatePartner(Request $request)
+public function updateMitra(Request $request)
 {
     $account = \App\Models\ManagedAccount::where('role', \App\Enums\UserRole::MITRA)
         ->orderBy('id')

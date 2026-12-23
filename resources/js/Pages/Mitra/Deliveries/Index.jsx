@@ -44,7 +44,7 @@ export default function DeliveriesIndex({ deliveries }) {
                                 {del.material_request?.material_needed}
                             </p>
                             <p className="mt-0.5 text-xs text-gray-500">
-                                Kurir: {del.courier_name || 'Armada Gudang'} • Rute: {del.route_info || '-'}
+                                Kurir: {del.kurir_name || 'Armada Gudang'} • Rute: {del.route_info || '-'}
                             </p>
                         </div>
 
