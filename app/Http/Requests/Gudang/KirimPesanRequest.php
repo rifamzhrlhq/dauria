@@ -14,7 +14,7 @@ class KirimPesanRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'receiver_id' => 'required|exists:users,id',
+            'receiver_id' => 'required|exists:managed_accounts,id',
             'permintaan_id' => 'nullable|exists:formulir_permintaan_tekstil,id',
             'pesan' => 'required|string|max:1000',
         ];

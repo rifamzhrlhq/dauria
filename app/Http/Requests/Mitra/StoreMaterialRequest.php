@@ -15,7 +15,7 @@ class StoreMaterialRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'staf_gudang_textile_id' => ['nullable', 'exists:staf_gudang_textiles,id'],
+            'staf_gudang_textile_id' => ['nullable', 'exists:warehouse_textiles,id'],
             'textile_category_id' => ['nullable', 'exists:textile_categories,id'],
             'request_type' => ['required', Rule::in(['reuse', 'recycle'])],
             'is_reservation' => ['boolean'],

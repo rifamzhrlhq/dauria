@@ -22,9 +22,11 @@ class PickupAssignmentService
             // kunci baris: dua proses tidak bisa menugaskan pengajuan yang sama
             $sub = TextileSubmission::whereKey($submission->id)->lockForUpdate()->first();
 
-            if (! $sub
+            if (
+                ! $sub
                 || $sub->status !== SubmissionStatus::PENDING
-                || $sub->delivery_method !== DeliveryMethod::PICKUP) {
+                || $sub->delivery_method !== DeliveryMethod::PICKUP
+            ) {
                 return null;
             }
             if (PickupTask::active()->where('textile_submission_id', $sub->id)->exists()) {
@@ -38,11 +40,13 @@ class PickupAssignmentService
 
             $task = PickupTask::create([
                 'textile_submission_id' => $sub->id,
-                'courier_id' => $kurir->id,
+                'kurir_id' => $kurir->id,
                 'status' => PickupStatus::ASSIGNED,
             ]);
-            
-            $kurir->courierProfile()->firstOrCreate([])->update(['availability' => 'busy']);
+
+            $activeCount = PickupTask::active()->where('kurir_id', $kurir->id)->count();
+            $newAvailability = $activeCount >= self::MAX_ACTIVE_TASKS ? 'busy' : 'available';
+            $kurir->kurirProfile()->firstOrCreate([])->update(['availability' => $newAvailability]);
 
             $task->statusLogs()->create([
                 'from_status' => null,
@@ -60,24 +64,24 @@ class PickupAssignmentService
     private function pickKurir(TextileSubmission $sub): ?ManagedAccount
     {
         $weightKg = $sub->estimated_weight_grams / 1000;
-        $f = fn ($v) => $v === null ? null : (float) $v;
+        $f = fn($v) => $v === null ? null : (float) $v;
 
         // kurir yang pernah membatalkan pengajuan ini tidak dipilih lagi
         $excluded = PickupTask::where('textile_submission_id', $sub->id)
             ->where('status', PickupStatus::CANCELLED)
-            ->pluck('courier_id');
+            ->pluck('kurir_id');
 
         $kurir = ManagedAccount::query()
             ->whereIn('role', ['kurir'])
             ->where('status', AccountStatus::ACTIVE)
             ->whereNotIn('id', $excluded)
-            ->whereHas('courierProfile', fn ($q) => $q->where('availability', 'available'))
-            ->with('courierProfile')
+            ->whereHas('kurirProfile', fn($q) => $q->where('availability', 'available'))
+            ->with('kurirProfile')
             ->get();
 
         $best = $kurir->map(function ($c) use ($sub, $weightKg, $f) {
-            $p = $c->courierProfile;
-            $activeTasks = PickupTask::active()->where('courier_id', $c->id);
+            $p = $c->kurirProfile;
+            $activeTasks = PickupTask::active()->where('kurir_id', $c->id);
 
             $count = (clone $activeTasks)->count();
             if ($count >= self::MAX_ACTIVE_TASKS) {
@@ -96,8 +100,10 @@ class PickupAssignmentService
             }
 
             $distance = $this->distanceKm(
-                $f($p->last_latitude), $f($p->last_longitude),
-                $f($sub->pickup_latitude), $f($sub->pickup_longitude),
+                $f($p->last_latitude),
+                $f($p->last_longitude),
+                $f($sub->pickup_latitude),
+                $f($sub->pickup_longitude),
             );
 
             return [

@@ -88,7 +88,7 @@ class ManagedAccount extends Authenticatable
         return $this->hasMany(AccountOtp::class, 'managed_account_id');
     }
     
-    public function courierProfile(): HasOne
+    public function kurirProfile(): HasOne
     {
         return $this->hasOne(CourierProfile::class, 'managed_account_id');
     }
@@ -107,7 +107,8 @@ class ManagedAccount extends Authenticatable
             'konsumen' => 'konsumen.dashboard',
             'mitra' => 'mitra.dashboard',
             'kurir' => 'kurir.dashboard',
-            'staf_gudang' => 'staf_gudang.dashboard',
+            'sorting_hub' => 'sortinghub.verifikasi',
+            'staf_gudang' => 'gudang.stok',
             default => null,
         };
     }

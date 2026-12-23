@@ -17,7 +17,7 @@ class KurirDashboardController extends Controller
     public function index(Request $request): Response
     {
         $user = $request->user();
-        $profile = $user->courierProfile()->firstOrCreate([]);
+        $profile = $user->kurirProfile()->firstOrCreate([]);
 
         $today = today();
 
@@ -129,7 +129,7 @@ class KurirDashboardController extends Controller
     public function toggleAvailability(Request $request): RedirectResponse
     {
         $user = $request->user();
-        $profile = $user->courierProfile()->firstOrCreate([]);
+        $profile = $user->kurirProfile()->firstOrCreate([]);
 
         $hasActiveTasks = PickupTask::forKurir($user->id)
             ->active()
@@ -150,7 +150,7 @@ class KurirDashboardController extends Controller
             'longitude' => ['required', 'numeric', 'between:-180,180'],
         ]);
 
-        $request->user()->courierProfile()->firstOrCreate([])->update([
+        $request->user()->kurirProfile()->firstOrCreate([])->update([
             'last_latitude' => $data['latitude'],
             'last_longitude' => $data['longitude'],
             'last_location_at' => now(),

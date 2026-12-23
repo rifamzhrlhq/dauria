@@ -1,9 +1,13 @@
 <?php
 
+use App\Http\Middleware\EnsureAccountIsActive;
 use App\Http\Middleware\EnsureRole;
+use App\Http\Middleware\HandleInertiaRequests;
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -14,27 +18,28 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [
-            \App\Http\Middleware\HandleInertiaRequests::class,
-            \Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets::class,
-            \App\Http\Middleware\EnsureAccountIsActive::class,
+            HandleInertiaRequests::class,
+            AddLinkHeadersForPreloadedAssets::class,
+            EnsureAccountIsActive::class,
         ]);
-
-        $middleware->alias([
-            'role' => \App\Http\Middleware\EnsureRole::class,
-            'active' => \App\Http\Middleware\EnsureAccountIsActive::class,
-        ]);
-        
-        // Wajib mengembalikan string URL, bukan redirect()
-        $middleware->redirectUsersTo(function (Request $request) {  
-            return route($request->user()?->dashboardRoute() ?? 'login');
-        });
 
         $middleware->alias([
             'role' => EnsureRole::class,
+            'active' => EnsureAccountIsActive::class,
         ]);
+
+        $middleware->redirectUsersTo(function (Request $request) {
+            return route($request->user()?->dashboardRoute() ?? 'login');
+        });
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->render(function (AuthenticationException $e, Request $request) {
+            if ($request->header('X-Inertia')) {
+                return redirect()->guest(route('login'), 303);
+            }
+        });
+
         $exceptions->shouldRenderJsonWhen(
-            fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
+            fn(Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
     })->create();

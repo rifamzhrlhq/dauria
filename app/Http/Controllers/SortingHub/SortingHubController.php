@@ -11,26 +11,58 @@ use Inertia\Inertia;
 use Inertia\Response;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Auth;
+use App\Models\TextileSubmission;
 
 class SortingHubController extends Controller
 {
-    /**
-     * Menampilkan daftar formulir pendataan konsumen yang masuk ke Sorting Hub.
-     */
     public function index(): Response
     {
-        $formulirList = FormulirPendataanTekstil::with(['konsumen', 'peringatan'])
+        // Tarik setoran tekstil konsumen yang belum masuk ke formulir_pendataan_tekstil
+        $submissions = TextileSubmission::all();
+
+        foreach ($submissions as $submission) {
+            $metodePengiriman = match ($submission->delivery_method) {
+                'self_dropoff', 'pengiriman_mandiri' => 'self_dropoff',
+                default => 'kurir',
+            };
+
+            FormulirPendataanTekstil::firstOrCreate(
+                ['textile_submission_id' => $submission->id],
+                [
+                    'konsumen_id' => $submission->konsumen_id,
+                    'kode_formulir' => $submission->submission_code,
+                    'estimasi_berat' => $submission->estimated_weight_grams / 1000,
+                    'berat_aktual' => $submission->actual_weight_grams
+                        ? $submission->actual_weight_grams / 1000
+                        : null,
+                    'foto_tumpukan' => $submission->photo_path,
+                    'metode_pengiriman' => $metodePengiriman,
+                    'status_verifikasi' => 'pending',
+                    'status_transaksi' => 'menunggu_kedatangan',
+                    'catatan_tambahan' => $submission->notes,
+                ]
+            );
+        }
+
+        $formulirList = FormulirPendataanTekstil::with(['konsumen', 'peringatan', 'textileSubmission'])
             ->latest()
             ->get();
 
         return Inertia::render('SortingHub/VerifikasiTekstil', [
-            'formulirList' => $formulirList
+            'formulirList' => $formulirList,
         ]);
     }
 
-    /**
-     * Memverifikasi kondisi fisik dan berat aktual tekstil dari konsumen.
-     */
+    // public function pendataan(): Response
+    // {
+    //     $dataTekstilList = DataTekstil::latest()->get();
+
+    //     return Inertia::render('SortingHub/PendataanTekstil', [
+    //         'dataTekstilList' => $dataTekstilList,
+    //     ]);
+    // }
+
     public function verifikasiTekstil(Request $request, $id): RedirectResponse
     {
         $request->validate([
@@ -49,9 +81,6 @@ class SortingHubController extends Controller
         return redirect()->back()->with('success', 'Tekstil berhasil diverifikasi dan ditimbang.');
     }
 
-    /**
-     * Memberikan peringatan kepada konsumen atas ketidaksesuaian/data fiktif.
-     */
     public function berikanPeringatan(Request $request, $id): RedirectResponse
     {
         $request->validate([
@@ -63,7 +92,7 @@ class SortingHubController extends Controller
         PeringatanKonsumen::create([
             'formulir_id' => $formulir->id,
             'konsumen_id' => $formulir->konsumen_id,
-            'sorting_hub_id' => auth()->id() ?? 1,
+            'sorting_hub_id' => Auth::id() ?? 1,
             'alasan_peringatan' => $request->alasan_peringatan,
             'is_active' => true,
         ]);
@@ -92,9 +121,6 @@ class SortingHubController extends Controller
         return redirect()->back()->with('success', 'Peringatan berhasil dibatalkan.');
     }
 
-    /**
-     * Memperbarui status formulir pendataan konsumen.
-     */
     public function perbaruiStatus(Request $request, $id): RedirectResponse
     {
         $request->validate([
@@ -123,7 +149,7 @@ class SortingHubController extends Controller
         ]);
     }
 
-    /**
+    /**z
      * Menginput data tekstil yang telah diverifikasi ke dalam inventaris terpusat.
      */
     public function simpanDataTekstil(Request $request): RedirectResponse

@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('pickup_tasks', function (Blueprint $table) {
             $table->id();
             $table->foreignId('textile_submission_id')->constrained('textile_submissions')->cascadeOnDelete();
-            $table->foreignId('courier_id')->constrained('managed_accounts')->cascadeOnDelete();
+            $table->foreignId('kurir_id')->constrained('managed_accounts')->cascadeOnDelete();
             $table->string('status', 20)->default('assigned');
             $table->dateTime('started_at')->nullable();
             $table->dateTime('picked_up_at')->nullable();
@@ -26,7 +26,7 @@ return new class extends Migration
             $table->unsignedSmallInteger('duration_min')->nullable();
             $table->timestamps();
 
-            $table->index(['courier_id', 'status']);
+            $table->index(['kurir_id', 'status']);
         });
     }
 

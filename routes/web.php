@@ -23,7 +23,7 @@ use App\Http\Controllers\Mitra\{
     WarehouseChatController
 };
 
-use App\Http\Controllers\SortingHub\SortingHubController; 
+use App\Http\Controllers\SortingHub\SortingHubController;
 use App\Http\Controllers\Gudang\GudangController;
 
 use App\Http\Controllers\Kurir\{
@@ -48,9 +48,15 @@ Route::get('/', function () {
         'admin' => 'admin.dashboard',
         'mitra' => 'mitra.dashboard',
         'kurir' => 'kurir.dashboard',
+        'sorting_hub' => 'sortinghub.verifikasi',
+        'staf_gudang' => 'gudang.stok',
     ];
 
-    return redirect()->route($dashboardRoutes[Auth::user()->role] ?? 'login');
+    $role = Auth::user()->role instanceof \App\Enums\UserRole
+        ? Auth::user()->role->value
+        : (string) Auth::user()->role;
+
+    return redirect()->route($dashboardRoutes[$role] ?? 'login');
 })->name('home');
 
 Route::prefix('konsumen')->name('konsumen.')->middleware(['auth', 'role:konsumen'])->group(function () {
@@ -67,6 +73,7 @@ Route::prefix('konsumen')->name('konsumen.')->middleware(['auth', 'role:konsumen
     Route::post('/support', [KonsumenBugReportController::class, 'store'])->name('support.store');
     Route::get('/account', [AccountSettingController::class, 'editKonsumen'])->name('account.edit');
     Route::patch('/account', [AccountSettingController::class, 'updateKonsumen'])->name('account.update');
+    Route::post('/submissions/{submission}/messages', [TextileSubmissionController::class, 'sendMessage'])->name('submissions.messages');
 });
 
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->group(function () {
@@ -125,27 +132,27 @@ Route::prefix('mitra')->name('mitra.')->middleware(['auth', 'role:mitra'])->grou
     Route::patch('/account', [AccountSettingController::class, 'updateMitra'])->name('account.update');
 });
 
-Route::middleware(['auth', 'verified'])->prefix('sortinghub')->name('sortinghub.')->group(function () { 
-	Route::get('/verifikasi', [SortingHubController::class, 'index'])->name('verifikasi'); 
-	Route::post('/verifikasi/{id}', [SortingHubController::class, 'verifikasiTekstil'])->name('verifikasi.submit'); 
-	Route::post('/verifikasi/{id}/tolak', [SortingHubController::class, 'tolakVerifikasi'])->name('verifikasi.tolak'); 
-	Route::post('/peringatan/{id}', [SortingHubController::class, 'berikanPeringatan'])->name('peringatan.submit'); 
-	Route::post('/peringatan/{id}/batal', [SortingHubController::class, 'batalkanPeringatan'])->name('peringatan.batal'); 
-	Route::post('/status/{id}', [SortingHubController::class, 'perbaruiStatus'])->name('status.update'); 
-	Route::get('/pendataan', [SortingHubController::class, 'pendataan'])->name('pendataan'); 
-	Route::post('/pendataan/simpan', [SortingHubController::class, 'simpanDataTekstil'])->name('pendataan.simpan'); 
+Route::middleware(['auth'])->prefix('sortinghub')->name('sortinghub.')->group(function () {
+    Route::get('/verifikasi', [SortingHubController::class, 'index'])->name('verifikasi');
+    Route::post('/verifikasi/{id}', [SortingHubController::class, 'verifikasiTekstil'])->name('verifikasi.submit');
+    Route::post('/verifikasi/{id}/tolak', [SortingHubController::class, 'tolakVerifikasi'])->name('verifikasi.tolak');
+    Route::post('/peringatan/{id}', [SortingHubController::class, 'berikanPeringatan'])->name('peringatan.submit');
+    Route::post('/peringatan/{id}/batal', [SortingHubController::class, 'batalkanPeringatan'])->name('peringatan.batal');
+    Route::post('/status/{id}', [SortingHubController::class, 'perbaruiStatus'])->name('status.update');
+    Route::get('/pendataan', [SortingHubController::class, 'pendataan'])->name('pendataan');
+    Route::post('/pendataan/simpan', [SortingHubController::class, 'simpanDataTekstil'])->name('pendataan.simpan');
 });
 
-Route::middleware(['auth', 'verified'])->prefix('gudang')->name('gudang.')->group(function () { 
-	Route::get('/stok', [GudangController::class, 'index'])->name('stok'); 
-	Route::put('/stok/{id}', [GudangController::class, 'updateStok'])->name('stok.update'); 
-	Route::delete('/stok/{id}', [GudangController::class, 'deleteDataTekstil'])->name('stok.delete'); 
-	Route::get('/permintaan', [GudangController::class, 'lihatFormulirPermintaan'])->name('permintaan'); 
-	Route::get('/permintaan/{permintaanId}/match', [GudangController::class, 'cocokkanKebutuhanTekstil'])->name('permintaan.match'); 
-	Route::post('/pengiriman/organisir', [GudangController::class, 'organisirPengiriman'])->name('pengiriman.organisir'); 
-	Route::get('/pengaduan', [GudangController::class, 'lihatPengaduan'])->name('pengaduan'); 
-	Route::post('/pengaduan/verifikasi/{id}', [GudangController::class, 'eksekusiVerifikasiPengaduan'])->name('pengaduan.verifikasi'); 
-	Route::post('/chat', [GudangController::class, 'kirimPesanChat'])->name('chat.send'); 
+Route::middleware(['auth'])->prefix('gudang')->name('gudang.')->group(function () {
+    Route::get('/stok', [GudangController::class, 'index'])->name('stok');
+    Route::put('/stok/{id}', [GudangController::class, 'updateStok'])->name('stok.update');
+    Route::delete('/stok/{id}', [GudangController::class, 'deleteDataTekstil'])->name('stok.delete');
+    Route::get('/permintaan', [GudangController::class, 'lihatFormulirPermintaan'])->name('permintaan');
+    Route::get('/permintaan/{permintaanId}/match', [GudangController::class, 'cocokkanKebutuhanTekstil'])->name('permintaan.match');
+    Route::post('/pengiriman/organisir', [GudangController::class, 'organisirPengiriman'])->name('pengiriman.organisir');
+    Route::get('/pengaduan', [GudangController::class, 'lihatPengaduan'])->name('pengaduan');
+    Route::post('/pengaduan/verifikasi/{id}', [GudangController::class, 'eksekusiVerifikasiPengaduan'])->name('pengaduan.verifikasi');
+    Route::post('/chat', [GudangController::class, 'kirimPesanChat'])->name('chat.send');
 });
 Route::prefix('kurir')->name('kurir.')->middleware(['auth', 'role:kurir'])->group(function () {
     Route::get('/dashboard', [KurirDashboardController::class, 'index'])->name('dashboard');
@@ -157,6 +164,7 @@ Route::prefix('kurir')->name('kurir.')->middleware(['auth', 'role:kurir'])->grou
     Route::post('/tasks/{task}/photos', [PickupTaskController::class, 'uploadPhoto'])->name('tasks.photos');
     Route::post('/tasks/{task}/cancel', [PickupTaskController::class, 'cancel'])->name('tasks.cancel');
     Route::post('/tasks/{task}/messages', [PickupTaskController::class, 'sendMessage'])->name('tasks.messages');
+    Route::get('/tasks/{task}/messages', [PickupTaskController::class, 'messages'])->name('tasks.messages.index');
     Route::post('/tasks/{task}/call-log', [PickupTaskController::class, 'logCall'])->name('tasks.call-log');
 
     Route::get('/history', [PickupHistoryController::class, 'index'])->name('history.index');

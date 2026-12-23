@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Konsumen;
 
+use App\Enums\CancelReason;
 use App\Enums\DeliveryMethod;
 use App\Enums\SubmissionStatus;
 use App\Services\PickupAssignmentService;
@@ -10,8 +11,12 @@ use App\Models\SortingHub;
 use App\Models\SystemParameter;
 use App\Models\TextileCategory;
 use App\Models\TextileSubmission;
+use App\Models\PickupTask;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 use LogicException;
@@ -23,12 +28,43 @@ class TextileSubmissionController extends BaseKonsumenController
         $konsumen = $this->resolveKonsumen($request);
         $statusFilter = $request->query('status', 'all');
 
-        $submissions = TextileSubmission::with(['category', 'sortingHub:id,name,address,city'])
+        $submissions = TextileSubmission::with([
+                'category',
+                'sortingHub:id,name,address,city',
+                'pickupTasks' => fn ($q) => $q->with('kurir:id,name')
+                    ->orderByRaw("CASE WHEN status IN ('assigned','on_the_way','delivering') THEN 0 ELSE 1 END")
+                    ->orderByDesc('id')
+                    ->limit(1),
+            ])
             ->forKonsumen($konsumen->id)
             ->filterStatus($statusFilter)
             ->latest()
             ->paginate(10)
-            ->withQueryString();
+            ->withQueryString()
+            ->through(fn ($s) => [
+                'id' => $s->id,
+                'submission_code' => $s->submission_code,
+                'status' => $s->status->value,
+                'delivery_method' => $s->delivery_method->value,
+                'estimated_weight_grams' => $s->estimated_weight_grams,
+                'actual_weight_grams' => $s->actual_weight_grams,
+                'points_awarded' => $s->points_awarded,
+                'points_earned' => $s->points_awarded, // alias untuk kompatibilitas UI
+                'pickup_address' => $s->pickup_address,
+                'pickup_schedule' => $s->pickup_schedule?->toIso8601String(),
+                'created_at' => $s->created_at?->toIso8601String(),
+                'category' => $s->category?->only(['id', 'name']),
+                'sorting_hub' => $s->sortingHub?->only(['id', 'name', 'city']),
+                'current_task' => $s->pickupTasks->first() ? [
+                    'id' => $s->pickupTasks->first()->id,
+                    'status' => $s->pickupTasks->first()->status->value,
+                    'status_label' => $s->pickupTasks->first()->status->label(),
+                    'kurir' => $s->pickupTasks->first()->kurir ? [
+                        'id' => $s->pickupTasks->first()->kurir->id,
+                        'name' => $s->pickupTasks->first()->kurir->name,
+                    ] : null,
+                ] : null,
+            ]);
 
         return Inertia::render('Konsumen/Submissions/Index', [
             'submissions' => $submissions,
@@ -101,34 +137,150 @@ class TextileSubmissionController extends BaseKonsumenController
 
     public function cancel(Request $request, TextileSubmission $submission): RedirectResponse
     {
-        $konsumen = $this->resolveKonsumen($request);
+        $this->ensureOwner($request, $submission);
 
-        if ($submission->konsumen_id !== $konsumen->id) {
-            abort(403, 'Anda tidak memiliki akses ke pengajuan ini.');
+        $data = $request->validate([
+            'reason' => ['required', Rule::enum(CancelReason::class)],
+            'note' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $reason = CancelReason::from($data['reason']);
+
+        if ($reason === CancelReason::OTHER && empty(trim($data['note'] ?? ''))) {
+            throw ValidationException::withMessages([
+                'note' => 'Alasan "Lainnya" wajib disertai catatan.',
+            ]);
         }
 
         try {
-            $submission->cancelByKonsumen();
-        } catch (LogicException $e) {
-            return redirect()->back()->with('error', $e->getMessage());
+            $submission->cancelByConsumer($reason, $data['note'] ?? null);
+        } catch (\LogicException $e) {
+            return back()->with('error', $e->getMessage());
         }
 
-        return redirect()->back()->with('success', "Pengajuan {$submission->submission_code} berhasil dibatalkan.");
+        return back()->with('success', 'Pengajuan berhasil dibatalkan.');
     }
 
-    public function show(Request $request, TextileSubmission $submission): Response
+    public function show(Request $request, TextileSubmission $submission)
     {
-        $konsumen = $this->resolveKonsumen($request);
+        $this->ensureOwner($request, $submission);
 
-        if ($submission->konsumen_id !== $konsumen->id) {
-            abort(403, 'Anda tidak memiliki akses ke pengajuan ini.');
-        }
+        $task = $submission->currentPickupTask();
+        $task?->load([
+            'kurir:id,name,phone',
+            'kurir.kurirProfile',
+            'photos',
+            'statusLogs.changedBy:id,name',
+        ]);
 
-        $submission->load(['category', 'sortingHub']);
+        // $chatMessages = $task
+        //     ? $task->communications()
+        //         ->where('type', 'chat')
+        //         ->with('sender:id,name')
+        //         ->orderBy('id')
+        //         ->get()
+        //         ->map(fn ($c) => [
+        //             'id' => $c->id,
+        //             'senderId' => $c->sender_id,
+        //             'senderName' => $c->sender?->name,
+        //             'isMine' => (int) $c->sender_id === (int) $request->user()->id,
+        //             'message' => $c->message,
+        //             'at' => $c->created_at?->toIso8601String(),
+        //         ])
+        //     : collect();
+        
+        $chatMessages = $task ? $this->chatPayload($request, $task) : collect();
 
         return Inertia::render('Konsumen/Submissions/Show', [
-            'submission' => $submission,
-            'statusOptions' => SubmissionStatus::options(),
+            'submission' => $submission->load(['category', 'sortingHub']),
+            'pickupTask' => $task ? [
+                'id' => $task->id,
+                'status' => $task->status->value,
+                'statusLabel' => $task->status->label(),
+                'startedAt' => $task->started_at?->toIso8601String(),
+                'pickedUpAt' => $task->picked_up_at?->toIso8601String(),
+                'completedAt' => $task->completed_at?->toIso8601String(),
+                'cancelledAt' => $task->cancelled_at?->toIso8601String(),
+                'cancelReasonLabel' => $task->cancel_reason?->label(),
+                'cancelNote' => $task->cancel_note,
+                'canChat' => in_array($task->status->value, ['assigned','on_the_way','delivering'], true),
+            ] : null,
+            'kurir' => $task?->kurir ? [
+                'id' => $task->kurir->id,
+                'name' => $task->kurir->name,
+                'phone' => $task->kurir->phone,
+                'vehicleType' => $task->kurir->kurirProfile?->vehicle_type,
+                'vehiclePlate' => $task->kurir->kurirProfile?->vehicle_plate,
+            ] : null,
+            'photos' => $task ? $task->photos->map(fn ($p) => [
+                'id' => $p->id,
+                'type' => $p->type,
+                'url' => $p->url,
+            ]) : [],
+            'timeline' => $task ? $task->statusLogs->sortByDesc('created_at')->values()->map(fn ($l) => [
+                'id' => $l->id,
+                'label' => \App\Enums\PickupStatus::tryFrom($l->to_status)?->label() ?? $l->to_status,
+                'note' => $l->note,
+                'at' => $l->created_at?->toIso8601String(),
+            ]) : [],
+            'chatMessages' => $chatMessages,
+            'consumerCancelReasons' => CancelReason::consumerOptions(),
         ]);
     }
+
+    public function sendMessage(Request $request, TextileSubmission $submission): RedirectResponse
+    {
+        $this->ensureOwner($request, $submission);
+
+        $data = $request->validate([
+            'message' => ['required', 'string', 'max:1000'],
+        ]);
+
+        $task = $submission->currentPickupTask();
+        if (! $task || ! in_array($task->status->value, ['assigned','on_the_way','delivering'], true)) {
+            throw ValidationException::withMessages([
+                'message' => 'Tidak ada kurir aktif untuk pengajuan ini.',
+            ]);
+        }
+
+        $task->communications()->create([
+            'sender_id' => $request->user()->id,
+            'type' => 'chat',
+            'message' => trim($data['message']),
+        ]);
+
+        return back();
+    }
+    
+    public function messages(Request $request, PickupTask $task): JsonResponse
+    {
+        $this->ensureOwner($request, $task->submission);
+
+        return response()->json($this->chatPayload($request, $task));
+    }
+
+    private function chatPayload(Request $request, PickupTask $task)
+    {
+        return $task->communications()
+            ->where('type', 'chat')
+            ->with('sender:id,name')
+            ->orderBy('id')
+            ->get()
+            ->map(fn ($c) => [
+                'id' => $c->id,
+                'senderId' => $c->sender_id,
+                'senderName' => $c->sender?->name,
+                'isMine' => (int) $c->sender_id === (int) $request->user()->id,
+                'message' => $c->message,
+                'at' => $c->created_at?->toIso8601String(),
+            ])
+            ->values();
+    }
+    
+    private function ensureOwner(Request $request, TextileSubmission $submission): void
+    {
+        if ((int) $submission->konsumen_id !== (int) $request->user()->id) {
+            abort(403);
+        }
+    }  
 }

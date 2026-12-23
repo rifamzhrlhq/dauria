@@ -22,7 +22,7 @@ class MitraComplaintController extends BaseMitraController
             ->where('mitra_id', $mitra->id)
             ->latest()
             ->paginate(8)
-            ->through(fn (MitraComplaint $c) => [
+            ->through(fn(MitraComplaint $c) => [
                 'id' => $c->id,
                 'complaint_code' => $c->complaint_code,
                 'category' => $c->category->value,
@@ -30,7 +30,7 @@ class MitraComplaintController extends BaseMitraController
                 'description' => $c->description,
                 'evidence_url' => $c->evidence_path ? asset('storage/' . $c->evidence_path) : null,
                 'status' => $c->status,
-                'gudang_response' => $c->gudang_response,
+                'warehouse_response' => $c->warehouse_response,
                 'request_code' => $c->materialRequest?->request_code,
                 'delivery_code' => $c->delivery?->delivery_code,
                 'created_at' => $c->created_at->format('d M Y H:i'),

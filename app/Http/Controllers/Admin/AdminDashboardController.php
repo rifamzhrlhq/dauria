@@ -30,7 +30,7 @@ class AdminDashboardController extends Controller
             'total_sorted_kg' => $totalSortedKg,
             'total_distributed_kg' => $totalDistributedKg,
             'active_accounts' => $activeAccounts,
-            'active_consumers' => ManagedAccount::whereRaw("LOWER(role) IN ('konsumen', 'consumer')")
+            'active_consumers' => ManagedAccount::whereRaw("LOWER(role) IN ('konsumen', 'konsumen')")
                 ->where('status', 'active')
                 ->count(),
             'active_mitra' => ManagedAccount::whereRaw("LOWER(role) IN ('mitra', 'mitra')")

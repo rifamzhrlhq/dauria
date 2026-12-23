@@ -1,26 +1,20 @@
 import React, { useState } from 'react';
 import GudangLayout from '@/Layouts/GudangLayout';
-import { useForm } from '@inertiajs/react';
+import { router } from '@inertiajs/react';
 
 export default function VerifikasiPengaduan({ pengaduanList = [] }) {
     const [selectedDispute, setSelectedDispute] = useState(null);
     const [rejectModal, setRejectModal] = useState(false);
     const [rejectReason, setRejectReason] = useState('');
 
-    const verifyForm = useForm({
-        hasil_verifikasi: 'diterima',
-        alasan_penolakan: '',
-    });
-
     const handleAcceptDispute = (item) => {
-        verifyForm.post(`/gudang/pengaduan/verifikasi/${item.id}`, {
-            data: {
-                hasil_verifikasi: 'diterima',
-                alasan_penolakan: ''
-            },
+        router.post(`/gudang/pengaduan/verifikasi/${item.id}`, {
+            hasil_verifikasi: 'diterima',
+            alasan_penolakan: '',
+        }, {
             onSuccess: () => {
                 setSelectedDispute(null);
-            }
+            },
         });
     };
 
@@ -28,23 +22,26 @@ export default function VerifikasiPengaduan({ pengaduanList = [] }) {
         e.preventDefault();
         if (!selectedDispute) return;
 
-        verifyForm.post(`/gudang/pengaduan/verifikasi/${selectedDispute.id}`, {
-            data: {
-                hasil_verifikasi: 'ditolak',
-                alasan_penolakan: rejectReason || 'Klaim pengaduan tidak memenuhi kriteria verifikasi fisik gudang.'
-            },
+        router.post(`/gudang/pengaduan/verifikasi/${selectedDispute.id}`, {
+            hasil_verifikasi: 'ditolak',
+            alasan_penolakan: rejectReason || 'Klaim pengaduan tidak memenuhi kriteria verifikasi fisik gudang.',
+        }, {
             onSuccess: () => {
                 setRejectModal(false);
                 setSelectedDispute(null);
                 setRejectReason('');
-            }
+            },
         });
     };
 
-    const totalMasuk = pengaduanList.length;
-    const totalDiterima = pengaduanList.filter(p => p.hasil_verifikasi === 'diterima').length;
-    const totalDitolak = pengaduanList.filter(p => p.hasil_verifikasi === 'ditolak').length;
-    const totalPending = pengaduanList.filter(p => !p.hasil_verifikasi || p.hasil_verifikasi === 'pending').length;
+    const isApproved = (item) => item.status === 'approved';
+    const isRejected = (item) => item.status === 'rejected';
+
+    const getStatusLabel = (item) => {
+        if (isApproved(item)) return 'Diterima';
+        if (isRejected(item)) return 'Ditolak';
+        return 'Menunggu Evaluasi';
+    };
 
     return (
         <GudangLayout activeTab="pengaduan">
@@ -55,33 +52,6 @@ export default function VerifikasiPengaduan({ pengaduanList = [] }) {
                     Mengevaluasi form pengaduan, memverifikasi & terima, atau menolak dengan alasan
                 </p>
             </div>
-
-            {/* KPI Summary Cards */}
-            {/* <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-                <div className="bg-white rounded-2xl border border-[#E5DFD3] p-4 shadow-sm">
-                    <div className="text-xs font-semibold text-slate-400">Total Pengaduan Masuk</div>
-                    <div className="text-2xl font-extrabold text-[#1c4532] mt-1">{totalMasuk} Form</div>
-                    <div className="text-[11px] text-slate-500 mt-1">Klaim ketidaksesuaian barang</div>
-                </div>
-
-                <div className="bg-white rounded-2xl border border-[#E5DFD3] p-4 shadow-sm">
-                    <div className="text-xs font-semibold text-slate-400">Menunggu Evaluasi</div>
-                    <div className="text-2xl font-extrabold text-amber-600 mt-1">{totalPending} Form</div>
-                    <div className="text-[11px] text-slate-500 mt-1">Memerlukan verifikasi staf</div>
-                </div>
-
-                <div className="bg-white rounded-2xl border border-[#E5DFD3] p-4 shadow-sm">
-                    <div className="text-xs font-semibold text-slate-400">Diterima (Pengiriman Ulang)</div>
-                    <div className="text-2xl font-extrabold text-emerald-600 mt-1">{totalDiterima} Form</div>
-                    <div className="text-[11px] text-slate-500 mt-1">Disetujui penggantian barang</div>
-                </div>
-
-                <div className="bg-white rounded-2xl border border-[#E5DFD3] p-4 shadow-sm">
-                    <div className="text-xs font-semibold text-slate-400">Ditolak (Klaim Gugur)</div>
-                    <div className="text-2xl font-extrabold text-rose-600 mt-1">{totalDitolak} Form</div>
-                    <div className="text-[11px] text-slate-500 mt-1">Disertai alasan penolakan</div>
-                </div>
-            </div> */}
 
             {/* Complaints Main Table */}
             <div className="bg-white rounded-2xl border border-[#E5DFD3] shadow-sm overflow-hidden">
@@ -111,36 +81,42 @@ export default function VerifikasiPengaduan({ pengaduanList = [] }) {
                                             <div className="text-[10px] text-slate-400 font-normal">ID Mitra: #{item.mitra_id}</div>
                                         </td>
                                         <td className="p-3.5 font-semibold text-[#1c4532]">
-                                            {item.pengiriman?.kode_pengiriman || 'SHIP-001'}
+                                            {item.delivery?.delivery_code || item.complaint_code || 'SHIP-001'}
                                         </td>
                                         <td className="p-3.5 font-medium text-slate-700">
                                             <span className="bg-amber-50 text-amber-900 border border-amber-200 px-2 py-0.5 rounded-md font-semibold text-[11px]">
-                                                {item.kategori_masalah}
+                                                {item.category || '-'}
                                             </span>
                                         </td>
                                         <td className="p-3.5 text-slate-600 max-w-xs">
-                                            <div className="font-medium text-slate-700">{item.deskripsi_masalah}</div>
-                                            {item.alasan_penolakan && (
-                                                <div className="text-[10px] text-rose-700 mt-1 bg-rose-50 p-1.5 rounded border border-rose-100">
-                                                    <strong>Alasan Penolakan:</strong> {item.alasan_penolakan}
+                                            <div className="font-medium text-slate-700">
+                                                {item.description || item.complaint_description || '-'}
+                                            </div>
+                                            {item.warehouse_response && (
+                                                <div className={`text-[10px] mt-1 p-1.5 rounded border ${
+                                                    isRejected(item)
+                                                        ? 'text-rose-700 bg-rose-50 border-rose-100'
+                                                        : 'text-emerald-700 bg-emerald-50 border-emerald-100'
+                                                }`}>
+                                                    <strong>Catatan Gudang:</strong> {item.warehouse_response}
                                                 </div>
                                             )}
                                         </td>
                                         <td className="p-3.5">
                                             <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold tracking-wide uppercase ${
-                                                item.hasil_verifikasi === 'diterima' ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' :
-                                                item.hasil_verifikasi === 'ditolak' ? 'bg-rose-100 text-rose-800 border border-rose-200' :
+                                                isApproved(item) ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' :
+                                                isRejected(item) ? 'bg-rose-100 text-rose-800 border border-rose-200' :
                                                 'bg-amber-100 text-amber-800 border border-amber-200 animate-pulse'
                                             }`}>
-                                                {item.hasil_verifikasi || 'Menunggu Evaluasi'}
+                                                {getStatusLabel(item)}
                                             </span>
                                         </td>
                                         <td className="p-3.5 space-x-1.5">
-                                            {item.hasil_verifikasi === 'diterima' ? (
+                                            {isApproved(item) ? (
                                                 <span className="text-[11px] text-emerald-700 font-bold bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
                                                     ✅ Pengiriman Ulang Dijadwalkan
                                                 </span>
-                                            ) : item.hasil_verifikasi === 'ditolak' ? (
+                                            ) : isRejected(item) ? (
                                                 <span className="text-[11px] text-rose-700 font-bold bg-rose-50 px-2.5 py-1 rounded-lg border border-rose-200">
                                                     ❌ Klaim Ditolak
                                                 </span>
@@ -192,7 +168,7 @@ export default function VerifikasiPengaduan({ pengaduanList = [] }) {
                                 <label className="block font-bold text-slate-700 mb-1">Kode Pengaduan / Pengiriman</label>
                                 <input
                                     type="text"
-                                    value={selectedDispute.pengiriman?.kode_pengiriman || 'SHIP-001'}
+                                    value={selectedDispute.delivery?.delivery_code || selectedDispute.complaint_code || 'SHIP-001'}
                                     disabled
                                     className="w-full bg-[#FAF7F2] border border-[#E5DFD3] rounded-lg p-2 font-bold text-slate-700"
                                 />

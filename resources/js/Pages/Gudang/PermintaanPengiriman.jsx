@@ -2,10 +2,31 @@ import React, { useState } from 'react';
 import GudangLayout from '@/Layouts/GudangLayout';
 import { useForm, usePage } from '@inertiajs/react';
 
-export default function PermintaanPengiriman({ permintaanList, stokTersedia, pesanList = [] }) {
+export default function PermintaanPengiriman({ permintaanList = [], stokTersedia = [], pesanList = [] }) {
     const { auth } = usePage().props;
     const [selectedReq, setSelectedReq] = useState(null);
     const [activeChatReq, setActiveChatReq] = useState(null);
+
+    const activeChatMessages = (pesanList || []).filter((msg) => {
+    const matchByReq =
+        msg.material_request_id !== null &&
+        msg.material_request_id !== undefined &&
+        String(msg.material_request_id) === String(activeChatReq?.id);
+
+    const mitraId = String(activeChatReq?.mitra_id || activeChatReq?.mitra?.id || '');
+    const matchByMitraFallback =
+        (msg.material_request_id === null || msg.material_request_id === undefined) &&
+        String(msg.mitra_id) === mitraId;
+
+    return matchByReq || matchByMitraFallback;
+});
+    const getKode = (req) => req?.request_code || req?.kode_permintaan || `REQ-${req?.id}`;
+    const getStatus = (req) => req?.status || req?.status_permintaan || 'pending';
+    const getKategori = (req) =>
+        req?.textile_category?.name || req?.category?.name || req?.kategori_material || '-';
+    const getPeruntukan = (req) => req?.purpose || req?.peruntukan || '-';
+    const getBeratTarget = (req) =>
+        req?.requested_weight_kg ?? req?.quantity_kg ?? req?.jumlah_kebutuhan_kg ?? 0;
 
     const shipForm = useForm({
         permintaan_id: '',
@@ -42,7 +63,7 @@ export default function PermintaanPengiriman({ permintaanList, stokTersedia, pes
     const handleCheckboxChange = (id) => {
         const current = shipForm.data.selected_tekstil_ids;
         if (current.includes(id)) {
-            shipForm.setData('selected_tekstil_ids', current.filter(item => item !== id));
+            shipForm.setData('selected_tekstil_ids', current.filter((item) => item !== id));
         } else {
             shipForm.setData('selected_tekstil_ids', [...current, id]);
         }
@@ -54,7 +75,7 @@ export default function PermintaanPengiriman({ permintaanList, stokTersedia, pes
             onSuccess: () => {
                 setSelectedReq(null);
                 shipForm.reset();
-            }
+            },
         });
     };
 
@@ -66,14 +87,19 @@ export default function PermintaanPengiriman({ permintaanList, stokTersedia, pes
             preserveScroll: true,
             onSuccess: () => {
                 chatForm.reset('pesan');
-            }
+            },
         });
     };
 
-    // Filter pesan terintegrasi dari database Models/PesanKomunikasi.php
-    const activeChatMessages = (pesanList || []).filter(
-        (msg) => String(msg.permintaan_id) === String(activeChatReq?.id)
-    );
+    const matchedStok = selectedReq
+        ? stokTersedia.filter((stok) => {
+              if (stok.textile_category_id && selectedReq.textile_category_id) {
+                  return Number(stok.textile_category_id) === Number(selectedReq.textile_category_id);
+              }
+              return stok.kategori_material === selectedReq.kategori_material;
+          })
+        : [];
+    const listStokDitampilkan = matchedStok.length > 0 ? matchedStok : stokTersedia;
 
     return (
         <GudangLayout activeTab="permintaan">
@@ -83,43 +109,60 @@ export default function PermintaanPengiriman({ permintaanList, stokTersedia, pes
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                {/* Permintaan Mitra */}
                 <div className="bg-white rounded-2xl border border-[#E5DFD3] shadow-xs p-5">
-                    <h2 className="text-lg font-bold text-[#1c4532] mb-4 border-b border-[#E5DFD3] pb-2">Daftar Formulir Permintaan Mitra</h2>
+                    <h2 className="text-lg font-bold text-[#1c4532] mb-4 border-b border-[#E5DFD3] pb-2">
+                        Daftar Formulir Permintaan Mitra
+                    </h2>
                     <div className="space-y-3">
-                        {permintaanList?.map((req) => (
-                            <div key={req.id} className="border border-[#E5DFD3] bg-[#FAF7F2]/40 rounded-xl p-4 hover:border-[#1c4532] transition-all">
-                                <div className="flex justify-between items-start mb-2">
-                                    <div>
-                                        <span className="font-bold text-slate-800">{req.kode_permintaan}</span>
-                                        <p className="text-xs text-slate-500">Mitra: <span className="font-semibold text-slate-700">{req.mitra?.name}</span></p>
+                        {permintaanList.length > 0 ? (
+                            permintaanList.map((req) => (
+                                <div
+                                    key={req.id}
+                                    className="border border-[#E5DFD3] bg-[#FAF7F2]/40 rounded-xl p-4 hover:border-[#1c4532] transition-all"
+                                >
+                                    <div className="flex justify-between items-start mb-2">
+                                        <div>
+                                            <span className="font-bold text-slate-800">{getKode(req)}</span>
+                                            <p className="text-xs text-slate-500">
+                                                Mitra: <span className="font-semibold text-slate-700">{req.mitra?.name || 'Mitra'}</span>
+                                            </p>
+                                        </div>
+                                        <span className="bg-amber-100 text-amber-800 border border-amber-300 text-xs px-2.5 py-0.5 rounded-full font-semibold uppercase">
+                                            {getStatus(req)}
+                                        </span>
                                     </div>
-                                    <span className="bg-amber-100 text-amber-800 border border-amber-300 text-xs px-2.5 py-0.5 rounded-full font-semibold uppercase">
-                                        {req.status_permintaan}
-                                    </span>
+                                    <div className="text-xs text-slate-600 mb-3 bg-white p-2.5 rounded-lg border border-[#E5DFD3]">
+                                        Kebutuhan:{' '}
+                                        <span className="font-bold text-[#1c4532]">
+                                            {getKategori(req)} ({getPeruntukan(req)})
+                                        </span>{' '}
+                                        - Target:{' '}
+                                        <span className="font-bold text-slate-800">{getBeratTarget(req)} kg</span>
+                                    </div>
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <button
+                                            onClick={() => handleSelectPermintaan(req)}
+                                            className="bg-[#1c4532] hover:bg-[#1c4532]/90 text-white text-xs px-3.5 py-2 rounded-lg font-semibold transition shadow-xs flex-1"
+                                        >
+                                            Organisir & Cocokkan Stok
+                                        </button>
+                                        <button
+                                            onClick={() => handleOpenChat(req)}
+                                            className="bg-emerald-50 hover:bg-emerald-100 text-[#1c4532] border border-[#1c4532]/30 text-xs px-3 py-2 rounded-lg font-semibold transition flex items-center space-x-1.5"
+                                        >
+                                            <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
+                                                <path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 9h12v2H6V9zm8 5H6v-2h8v2zm4-6H6V6h12v2z" />
+                                            </svg>
+                                            <span>Chat Mitra</span>
+                                        </button>
+                                    </div>
                                 </div>
-                                <div className="text-xs text-slate-600 mb-3 bg-white p-2.5 rounded-lg border border-[#E5DFD3]">
-                                    Kebutuhan: <span className="font-bold text-[#1c4532]">{req.kategori_material} ({req.peruntukan})</span> - Target: <span className="font-bold text-slate-800">{req.jumlah_kebutuhan_kg} kg</span>
-                                </div>
-                                <div className="flex flex-wrap items-center gap-2">
-                                    <button
-                                        onClick={() => handleSelectPermintaan(req)}
-                                        className="bg-[#1c4532] hover:bg-[#1c4532]/90 text-white text-xs px-3.5 py-2 rounded-lg font-semibold transition shadow-xs flex-1"
-                                    >
-                                        Organisir & Cocokkan Stok
-                                    </button>
-                                    <button
-                                        onClick={() => handleOpenChat(req)}
-                                        className="bg-emerald-50 hover:bg-emerald-100 text-[#1c4532] border border-[#1c4532]/30 text-xs px-3 py-2 rounded-lg font-semibold transition flex items-center space-x-1.5"
-                                    >
-                                        <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
-                                            <path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 9h12v2H6V9zm8 5H6v-2h8v2zm4-6H6V6h12v2z"/>
-                                        </svg>
-                                        <span>Chat Mitra</span>
-                                    </button>
-                                </div>
-                            </div>
-                        ))}
+                            ))
+                        ) : (
+                            <p className="text-xs text-slate-400 text-center py-6">
+                                Belum ada formulir permintaan mitra.
+                            </p>
+                        )}
                     </div>
                 </div>
 
@@ -127,10 +170,14 @@ export default function PermintaanPengiriman({ permintaanList, stokTersedia, pes
                 <div className="bg-white rounded-2xl border border-[#E5DFD3] shadow-xs p-5">
                     {selectedReq ? (
                         <form onSubmit={handleSubmitShipment} className="space-y-4">
-                            <h2 className="text-lg font-bold text-[#1c4532] border-b border-[#E5DFD3] pb-2">Organisir Pengiriman: {selectedReq.kode_permintaan}</h2>
+                            <h2 className="text-lg font-bold text-[#1c4532] border-b border-[#E5DFD3] pb-2">
+                                Organisir Pengiriman: {getKode(selectedReq)}
+                            </h2>
 
                             <div>
-                                <label className="block text-xs font-semibold text-slate-700 mb-1">Jadwal Pengiriman Armada</label>
+                                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                                    Jadwal Pengiriman Armada
+                                </label>
                                 <input
                                     type="datetime-local"
                                     value={shipForm.data.jadwal_pengiriman}
@@ -141,7 +188,9 @@ export default function PermintaanPengiriman({ permintaanList, stokTersedia, pes
                             </div>
 
                             <div>
-                                <label className="block text-xs font-semibold text-slate-700 mb-1">Rute / Alamat Tujuan Mitra</label>
+                                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                                    Rute / Alamat Tujuan Mitra
+                                </label>
                                 <input
                                     type="text"
                                     value={shipForm.data.rute_tujuan}
@@ -152,21 +201,38 @@ export default function PermintaanPengiriman({ permintaanList, stokTersedia, pes
                             </div>
 
                             <div>
-                                <label className="block text-xs font-semibold text-slate-700 mb-2">Pilih Item Tekstil Cocok (Matching Inventory)</label>
+                                <label className="block text-xs font-semibold text-slate-700 mb-2">
+                                    Pilih Item Tekstil Cocok (Matching Inventory)
+                                </label>
                                 <div className="max-h-48 overflow-y-auto border border-[#E5DFD3] rounded-xl divide-y divide-[#E5DFD3]">
-                                    {stokTersedia?.filter(stok => stok.kategori_material === selectedReq.kategori_material)?.map((stok) => (
-                                        <label key={stok.id} className="flex items-center space-x-3 p-3 text-xs hover:bg-[#FAF7F2] cursor-pointer">
-                                            <input
-                                                type="checkbox"
-                                                checked={shipForm.data.selected_tekstil_ids.includes(stok.id)}
-                                                onChange={() => handleCheckboxChange(stok.id)}
-                                                className="rounded text-[#1c4532] focus:ring-[#1c4532]"
-                                            />
-                                            <div>
-                                                <span className="font-bold text-slate-800">{stok.kode_batch}</span> ({stok.grade_kualitas}) - <span className="font-semibold text-[#1c4532]">{stok.berat_bersih} kg</span>
-                                            </div>
-                                        </label>
-                                    ))}
+                                    {listStokDitampilkan.length > 0 ? (
+                                        listStokDitampilkan.map((stok) => (
+                                            <label
+                                                key={stok.id}
+                                                className="flex items-center space-x-3 p-3 text-xs hover:bg-[#FAF7F2] cursor-pointer"
+                                            >
+                                                <input
+                                                    type="checkbox"
+                                                    checked={shipForm.data.selected_tekstil_ids.includes(stok.id)}
+                                                    onChange={() => handleCheckboxChange(stok.id)}
+                                                    className="rounded text-[#1c4532] focus:ring-[#1c4532]"
+                                                />
+                                                <div>
+                                                    <span className="font-bold text-slate-800">
+                                                        {stok.batch_code || stok.kode_batch || `BATCH-${stok.id}`}
+                                                    </span>{' '}
+                                                    ({stok.quality_grade || stok.grade_kualitas || 'Standard'}) -{' '}
+                                                    <span className="font-semibold text-[#1c4532]">
+                                                        {stok.weight_kg ?? stok.berat_bersih ?? 0} kg
+                                                    </span>
+                                                </div>
+                                            </label>
+                                        ))
+                                    ) : (
+                                        <p className="p-3 text-xs text-slate-400">
+                                            Belum ada stok tekstil tersedia di gudang.
+                                        </p>
+                                    )}
                                 </div>
                             </div>
 
@@ -186,11 +252,10 @@ export default function PermintaanPengiriman({ permintaanList, stokTersedia, pes
                 </div>
             </div>
 
-            {/* Modal UI Chat Terintegrasi Database (Ukuran Modal ringkas & proporsional) */}
+            {/* Modal UI Chat Terintegrasi Database */}
             {activeChatReq && (
                 <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50 animate-fade-in">
                     <div className="bg-white rounded-2xl shadow-xl max-w-lg w-full h-[520px] flex flex-col overflow-hidden border border-[#E5DFD3]">
-                        {/* Modal Header */}
                         <div className="bg-[#1c4532] text-white p-4 flex items-center justify-between shadow-xs">
                             <div className="flex items-center space-x-3">
                                 <div className="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center font-bold text-sm text-white">
@@ -202,7 +267,7 @@ export default function PermintaanPengiriman({ permintaanList, stokTersedia, pes
                                     </h3>
                                     <div className="flex items-center space-x-1.5 text-[11px] text-emerald-200">
                                         <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                                        <span>Form Permintaan: {activeChatReq.kode_permintaan}</span>
+                                        <span>Form Permintaan: {getKode(activeChatReq)}</span>
                                     </div>
                                 </div>
                             </div>
@@ -216,11 +281,10 @@ export default function PermintaanPengiriman({ permintaanList, stokTersedia, pes
                             </button>
                         </div>
 
-                        {/* Modal Body - Dynamic Message List from Database */}
                         <div className="flex-1 bg-[#FAF7F2] p-4 overflow-y-auto space-y-3.5">
                             {activeChatMessages.length > 0 ? (
                                 activeChatMessages.map((msg) => {
-                                    const isGudangSender = Number(msg.sender_id) === Number(auth?.user?.id || 1);
+                                    const isGudangSender = msg.sender_role === 'staf_gudang';
                                     const formattedTime = new Date(msg.created_at).toLocaleTimeString([], {
                                         hour: '2-digit',
                                         minute: '2-digit',
@@ -232,7 +296,7 @@ export default function PermintaanPengiriman({ permintaanList, stokTersedia, pes
                                             className={`flex flex-col ${isGudangSender ? 'items-end' : 'items-start'}`}
                                         >
                                             <div className="text-[10px] text-slate-500 mb-1 px-1 font-semibold">
-                                                {isGudangSender ? 'Staf Gudang (Anda)' : (msg.sender?.name || 'Mitra')}
+                                                {isGudangSender ? 'Staf Gudang (Anda)' : msg.sender_name || 'Mitra'}
                                             </div>
                                             <div
                                                 className={`max-w-[80%] p-3 text-xs shadow-xs leading-relaxed ${
@@ -241,7 +305,7 @@ export default function PermintaanPengiriman({ permintaanList, stokTersedia, pes
                                                         : 'bg-white text-slate-800 border border-[#E5DFD3] rounded-2xl rounded-tl-none'
                                                 }`}
                                             >
-                                                <p>{msg.pesan}</p>
+                                                <p>{msg.message}</p>
                                                 <div
                                                     className={`text-[9px] mt-1 text-right font-mono ${
                                                         isGudangSender ? 'text-emerald-200' : 'text-slate-400'
@@ -261,7 +325,6 @@ export default function PermintaanPengiriman({ permintaanList, stokTersedia, pes
                             )}
                         </div>
 
-                        {/* Modal Footer - Send Form */}
                         <div className="p-3 bg-white border-t border-[#E5DFD3]">
                             <form onSubmit={handleSendChat} className="flex space-x-2">
                                 <input

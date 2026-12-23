@@ -11,6 +11,7 @@ class FormulirPendataanTekstil extends Model
     protected $table = 'formulir_pendataan_tekstil';
 
     protected $fillable = [
+        'textile_submission_id',
         'konsumen_id',
         'kode_formulir',
         'estimasi_berat',
@@ -22,9 +23,14 @@ class FormulirPendataanTekstil extends Model
         'catatan_tambahan',
     ];
 
+    public function textileSubmission(): BelongsTo
+    {
+        return $this->belongsTo(TextileSubmission::class, 'textile_submission_id');
+    }
+
     public function konsumen(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'konsumen_id');
+        return $this->belongsTo(ManagedAccount::class, 'konsumen_id');
     }
 
     public function peringatan(): HasMany

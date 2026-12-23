@@ -23,6 +23,11 @@ class MitraComplaint extends Model
         });
     }
 
+    public function mitra(): BelongsTo
+    {
+        return $this->belongsTo(ManagedAccount::class, 'mitra_id');
+    }
+
     protected function casts(): array
     {
         return [

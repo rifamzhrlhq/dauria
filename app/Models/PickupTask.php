@@ -37,7 +37,7 @@ class PickupTask extends Model
 
     public function kurir(): BelongsTo
     {
-        return $this->belongsTo(ManagedAccount::class, 'courier_id');
+        return $this->belongsTo(ManagedAccount::class, 'kurir_id');
     }
 
     public function statusLogs(): HasMany
@@ -57,13 +57,15 @@ class PickupTask extends Model
 
     public function scopeForKurir(Builder $q, int $kurirId): Builder
     {
-        return $q->where('courier_id', $kurirId);
+        return $q->where('kurir_id', $kurirId);
     }
 
     public function scopeActive(Builder $q): Builder
     {
         return $q->whereIn('status', [
-            PickupStatus::ASSIGNED, PickupStatus::ON_THE_WAY, PickupStatus::DELIVERING,
+            PickupStatus::ASSIGNED,
+            PickupStatus::ON_THE_WAY,
+            PickupStatus::DELIVERING,
         ]);
     }
 
@@ -77,11 +79,9 @@ class PickupTask extends Model
         return $this->photos()->where('type', $type)->exists();
     }
 
-    /** Maju ke status berikutnya sesuai alur FR-18. */
     public function advance(ManagedAccount $actor): void
     {
         DB::transaction(function () use ($actor) {
-            // kunci baris: klik ganda tidak bisa melompati dua status
             $task = static::whereKey($this->id)->lockForUpdate()->firstOrFail();
 
             $next = $task->status->next();
@@ -115,21 +115,25 @@ class PickupTask extends Model
                 'to_status' => $next->value,
                 'changed_by' => $actor->id,
             ]);
-            
+
             if ($next === PickupStatus::DELIVERING) {
                 TextileSubmission::whereKey($task->textile_submission_id)
                     ->update(['status' => SubmissionStatus::IN_TRANSIT->value]);
             }
-                // COMPLETED: status pengajuan tetap in_transit, hub yang memverifikasi
+            // COMPLETED: status pengajuan tetap in_transit, hub yang memverifikasi
 
             if ($next === PickupStatus::COMPLETED) {
-                CourierProfile::where('managed_account_id', $task->courier_id)
+                // Barang sudah diserahkan ke Sorting Hub
+                TextileSubmission::whereKey($task->textile_submission_id)
+                    ->update(['status' => SubmissionStatus::AT_HUB->value]);
+
+                CourierProfile::where('managed_account_id', $task->kurir_id)
                     ->increment('total_completed');
-                    
-                $stillActiveToday = static::forKurir($task->courier_id)
+
+                $stillActiveToday = static::forKurir($task->kurir_id)
                     ->active()->scheduledToday()->exists();
                 if (! $stillActiveToday) {
-                    CourierProfile::where('managed_account_id', $task->courier_id)
+                    CourierProfile::where('managed_account_id', $task->kurir_id)
                         ->update(['availability' => 'available']);
                 }
             }
@@ -137,15 +141,16 @@ class PickupTask extends Model
             $this->setRawAttributes($task->fresh()->getAttributes(), true);
         });
     }
-    
+
     public function scopeScheduledToday(Builder $q): Builder
     {
-        return $q->whereHas('submission', fn (Builder $sub) =>
+        return $q->whereHas(
+            'submission',
+            fn(Builder $sub) =>
             $sub->whereDate('pickup_schedule', today())
         );
     }
 
-    /** FR-21: tandai gagal / batal dengan alasan. */
     public function cancel(ManagedAccount $actor, CancelReason $reason, ?string $note = null): void
     {
         DB::transaction(function () use ($actor, $reason, $note) {
@@ -170,18 +175,18 @@ class PickupTask extends Model
                 'changed_by' => $actor->id,
                 'note' => $reason->label() . ($note ? " - {$note}" : ''),
             ]);
-            
+
             $submissionStatus = $reason === CancelReason::CUSTOMER_CANCELLED
                 ? SubmissionStatus::CANCELLED
                 : SubmissionStatus::PENDING; // dicarikan kurir lain oleh sistem
 
             TextileSubmission::whereKey($task->textile_submission_id)
                 ->update(['status' => $submissionStatus->value]);
-                
-            $stillActiveToday = static::forKurir($task->courier_id)
+
+            $stillActiveToday = static::forKurir($task->kurir_id)
                 ->active()->scheduledToday()->exists();
             if (! $stillActiveToday) {
-                CourierProfile::where('managed_account_id', $task->courier_id)
+                CourierProfile::where('managed_account_id', $task->kurir_id)
                     ->update(['availability' => 'available']);
             }
 
