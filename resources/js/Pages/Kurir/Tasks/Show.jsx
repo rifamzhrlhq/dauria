@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Head, Link, router, useForm } from "@inertiajs/react";
 import axios from "axios";
+import CameraCapture from '@/Components/Dauria/CameraCapture';
 import KurirLayout from "@/Layouts/KurirLayout";
 import StatusBadge from "@/Components/Dauria/StatusBadge";
 import LeafletMap from "@/Components/Dauria/LeafletMap";
@@ -179,6 +180,7 @@ export default function Show({
     const [callStartedAt, setCallStartedAt] = useState(null);
     const [callElapsed, setCallElapsed] = useState(0);
     const callTimerRef = useRef(null);
+    const [showCamera, setShowCamera] = useState(false);
 
     const [messages, setMessages] = useState(chatMessages);
     const [lastSeenId, setLastSeenId] = useState(chatMessages.at(-1)?.id ?? 0);
@@ -781,9 +783,6 @@ export default function Show({
                 </div>
             </div>
 
-            {/* ===================== MODALS ===================== */}
-
-            {/* Photo Upload — FR-19 */}
             <Modal
                 open={openModal === "photo"}
                 onClose={() => setOpenModal(null)}
@@ -823,15 +822,7 @@ export default function Show({
                     <div className="grid grid-cols-2 gap-2">
                         <button
                             type="button"
-                            onClick={() => {
-                                if (photoInputRef.current) {
-                                    photoInputRef.current.setAttribute(
-                                        "capture",
-                                        "environment",
-                                    );
-                                    photoInputRef.current.click();
-                                }
-                            }}
+                            onClick={() => setShowCamera(true)}
                             className="cursor-pointer rounded-xl bg-dauria-pine px-3 py-2 text-center text-xs font-semibold text-white hover:bg-dauria-pine/90"
                         >
                             Buka Kamera
@@ -876,7 +867,6 @@ export default function Show({
                 </form>
             </Modal>
 
-            {/* Cancel — FR-21 */}
             <Modal
                 open={openModal === "cancel"}
                 onClose={() => setOpenModal(null)}
@@ -963,7 +953,6 @@ export default function Show({
                 </form>
             </Modal>
 
-            {/* Chat — FR-20 */}
             <Modal
                 open={openModal === "chat"}
                 onClose={() => setOpenModal(null)}
@@ -1031,7 +1020,6 @@ export default function Show({
                 </div>
             </Modal>
 
-            {/* Call — FR-20 */}
             <Modal
                 open={openModal === "call"}
                 onClose={() => {
@@ -1080,7 +1068,17 @@ export default function Show({
                 </div>
             </Modal>
 
-            {/* Photo Viewer — preview in-app */}
+            {showCamera && (
+                <CameraCapture
+                    onCapture={(file) => {
+                        photoForm.setData("photo", file);
+                        setPhotoPreview(URL.createObjectURL(file));
+                        setShowCamera(false);
+                    }}
+                    onClose={() => setShowCamera(false)}
+                />
+            )}
+
             {photoViewerUrl && (
                 <div
                     className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/85 p-4"

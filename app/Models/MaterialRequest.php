@@ -46,6 +46,11 @@ class MaterialRequest extends Model
         return $this->belongsTo(WarehouseTextile::class, 'warehouse_textile_id');
     }
 
+    public function warehouseTextile(): BelongsTo
+    {
+        return $this->stafGudangTextile();
+    }
+
     public function category(): BelongsTo
     {
         return $this->belongsTo(TextileCategory::class, 'textile_category_id');

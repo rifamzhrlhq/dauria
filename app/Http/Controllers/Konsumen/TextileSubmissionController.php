@@ -252,7 +252,6 @@ class TextileSubmissionController extends BaseKonsumenController
         return back();
     }
     
-        /** FR-20 - polling pesan (JSON ringan) */
     public function messages(Request $request, PickupTask $task): JsonResponse
     {
         $this->ensureOwner($request, $task->submission);

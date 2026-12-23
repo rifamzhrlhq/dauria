@@ -24,7 +24,7 @@ class MaterialRequestController extends BaseMitraController
             ->latest()
             ->paginate(10)
             ->withQueryString()
-            ->through(fn (MaterialRequest $req) => [
+            ->through(fn(MaterialRequest $req) => [
                 'id' => $req->id,
                 'request_code' => $req->request_code,
                 'request_type' => $req->request_type,
@@ -93,7 +93,7 @@ class MaterialRequestController extends BaseMitraController
 
         $materialRequest = MaterialRequest::create([
             'mitra_id' => $mitra->id,
-            'gudang_textile_id' => $matchedStock?->id,
+            'warehouse_textile_id' => $matchedStock?->id,
             'textile_category_id' => $data['textile_category_id'] ?? $matchedStock?->textile_category_id,
             'request_type' => $data['request_type'],
             'is_reservation' => $isReservation,

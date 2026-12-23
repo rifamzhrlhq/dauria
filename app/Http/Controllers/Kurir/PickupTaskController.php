@@ -350,7 +350,6 @@ class PickupTaskController extends Controller
     }
     
     
-    /** FR-20 — mengambil pesan chat secara berkala */
     public function messages(Request $request, PickupTask $task): JsonResponse
     {
         $this->ensureOwner($request, $task);

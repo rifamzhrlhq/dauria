@@ -31,7 +31,7 @@ class DeliveryVerificationController extends BaseMitraController
         $mitra = $this->resolveMitra($request);
         abort_if($delivery->mitra_id !== $mitra->id, 403);
 
-        $delivery->load(['materialRequest.category', 'materialRequest.staf_gudangTextile']);
+        $delivery->load(['materialRequest.category', 'materialRequest.stafGudangTextile']);
 
         return Inertia::render('Mitra/Deliveries/Show', [
             'mitra' => $mitra,

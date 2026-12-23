@@ -43,11 +43,10 @@ export default function PendataanTekstil({ verifiedFormulirs = [], stokTekstil =
     return (
         <SortingHubLayout activeTab="input">
             <div className="space-y-6">
-                {/* Header Banner */}
                 <div className="bg-white border border-slate-300 rounded-xl p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div>
                         <h2 className="text-xl font-bold text-slate-800 flex items-center gap-2">
-                            <span>📝</span> Pendataan Tekstil Terverifikasi
+                            Pendataan Tekstil Terverifikasi
                         </h2>
                         <p className="text-sm text-slate-400 mt-1">
                             Input spesifikasi material, grade kualitas, berat, dan jumlah untuk tekstil yang telah diverifikasi fisik.

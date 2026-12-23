@@ -22,9 +22,11 @@ class PickupAssignmentService
             // kunci baris: dua proses tidak bisa menugaskan pengajuan yang sama
             $sub = TextileSubmission::whereKey($submission->id)->lockForUpdate()->first();
 
-            if (! $sub
+            if (
+                ! $sub
                 || $sub->status !== SubmissionStatus::PENDING
-                || $sub->delivery_method !== DeliveryMethod::PICKUP) {
+                || $sub->delivery_method !== DeliveryMethod::PICKUP
+            ) {
                 return null;
             }
             if (PickupTask::active()->where('textile_submission_id', $sub->id)->exists()) {
@@ -41,8 +43,10 @@ class PickupAssignmentService
                 'kurir_id' => $kurir->id,
                 'status' => PickupStatus::ASSIGNED,
             ]);
-            
-            $kurir->kurirProfile()->firstOrCreate([])->update(['availability' => 'busy']);
+
+            $activeCount = PickupTask::active()->where('kurir_id', $kurir->id)->count();
+            $newAvailability = $activeCount >= self::MAX_ACTIVE_TASKS ? 'busy' : 'available';
+            $kurir->kurirProfile()->firstOrCreate([])->update(['availability' => $newAvailability]);
 
             $task->statusLogs()->create([
                 'from_status' => null,
@@ -60,7 +64,7 @@ class PickupAssignmentService
     private function pickKurir(TextileSubmission $sub): ?ManagedAccount
     {
         $weightKg = $sub->estimated_weight_grams / 1000;
-        $f = fn ($v) => $v === null ? null : (float) $v;
+        $f = fn($v) => $v === null ? null : (float) $v;
 
         // kurir yang pernah membatalkan pengajuan ini tidak dipilih lagi
         $excluded = PickupTask::where('textile_submission_id', $sub->id)
@@ -71,7 +75,7 @@ class PickupAssignmentService
             ->whereIn('role', ['kurir'])
             ->where('status', AccountStatus::ACTIVE)
             ->whereNotIn('id', $excluded)
-            ->whereHas('kurirProfile', fn ($q) => $q->where('availability', 'available'))
+            ->whereHas('kurirProfile', fn($q) => $q->where('availability', 'available'))
             ->with('kurirProfile')
             ->get();
 
@@ -96,8 +100,10 @@ class PickupAssignmentService
             }
 
             $distance = $this->distanceKm(
-                $f($p->last_latitude), $f($p->last_longitude),
-                $f($sub->pickup_latitude), $f($sub->pickup_longitude),
+                $f($p->last_latitude),
+                $f($p->last_longitude),
+                $f($sub->pickup_latitude),
+                $f($sub->pickup_longitude),
             );
 
             return [
