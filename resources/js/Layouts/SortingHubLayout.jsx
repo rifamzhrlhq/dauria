@@ -2,6 +2,7 @@ import React from 'react';
 import { Link, usePage } from '@inertiajs/react';
 
 export default function SortingHubLayout({ children, activeTab }) {
+    const { auth } = usePage().props;
     const { url } = usePage();
     const currentTab = activeTab || (url.includes('/sortinghub/pendataan') ? 'input' : 'dashboard');
 
@@ -65,9 +66,20 @@ export default function SortingHubLayout({ children, activeTab }) {
                         SH
                     </div>
                     <div className="overflow-hidden">
-                        <p className="text-sm font-semibold text-slate-600 truncate">SH Rian Hidayat</p>
-                        <p className="text-xs text-slate-500 truncate">hub@dauria.com</p>
+                        <p className="text-sm font-semibold text-slate-600 truncate">{auth?.user?.name}</p>
+                        <p className="text-xs text-slate-500 truncate">{auth?.user?.email}</p>
                     </div>
+                    <Link
+                        href="/logout"
+                        method="post"
+                        as="button"
+                        className="bg-emerald-800 hover:bg-emerald-900 text-white text-xs px-3 py-1.5 rounded-lg transition-all border border-emerald-600 flex items-center space-x-1.5 font-medium shadow-xs"
+                    >
+                        <svg className="w-3.5 h-3.5 stroke-current" fill="none" viewBox="0 0 24 24" strokeWidth="1.75">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l3 3m0 0l-3 3m3-3H2.25" />
+                        </svg>
+                        <span>Keluar</span>
+                    </Link>
                 </div>
             </aside>
 

@@ -76,10 +76,23 @@ export default function GudangLayout({ children, activeTab = '' }) {
 
                 {/* Staff Info Footer */}
                 <div className="p-4 border-t border-[#E5DFD3] bg-[#FAF7F2]/60">
-                    <div className="text-xs text-slate-500">Log Masuk Sebagai</div>
-                    <div className="text-sm font-semibold text-[#1c4532] truncate">
-                        {auth?.user?.name || 'Petugas Gudang'}
+                    <div className="min-w-0 pr-2">
+                        <div className="text-[10px] text-slate-500 uppercase tracking-wider font-medium">Log Masuk Sebagai</div>
+                        <div className="text-xs font-semibold text-[#1c4532] truncate">
+                            {auth?.user?.name || 'Petugas Gudang'}
+                        </div>
                     </div>
+                    <Link
+                        href="/logout"
+                        method="post"
+                        as="button"
+                        className="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs px-2.5 py-1.5 rounded-lg font-medium transition-all flex items-center space-x-1 shrink-0 shadow-2xs"
+                    >
+                        <svg className="w-3.5 h-3.5 stroke-current" fill="none" viewBox="0 0 24 24" strokeWidth="1.75">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l3 3m0 0l-3 3m3-3H2.25" />
+                        </svg>
+                        <span>Keluar</span>
+                    </Link>
                 </div>
             </aside>
 
