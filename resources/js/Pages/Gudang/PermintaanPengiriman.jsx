@@ -104,10 +104,8 @@ export default function PermintaanPengiriman({ permintaanList = [], stokTersedia
     return (
         <GudangLayout activeTab="permintaan">
             <div className="mb-6">
-                <h1 className="text-2xl font-bold text-[#1c4532]">Organisir Pengiriman & Matching Kebutuhan Mitra</h1>
-                <p className="text-sm text-slate-600">
-                    Pencocokan stok tekstil gudang dengan formulir permintaan mitra serta penugasan jadwal pengiriman armada.
-                </p>
+                <h1 className="text-2xl font-bold text-[#1c4532]">Organisir Pengiriman & Matching Kebutuhan Mitra </h1>
+                <p className="text-sm text-slate-600">Pencocokan stok tekstil gudang dengan formulir permintaan mitra serta penugasan jadwal pengiriman armada.</p>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
