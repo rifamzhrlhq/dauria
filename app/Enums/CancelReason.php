@@ -9,6 +9,8 @@ enum CancelReason: string
     case WRONG_ADDRESS = 'wrong_address';
     case VEHICLE_ISSUE = 'vehicle_issue';
     case OTHER = 'other';
+    case CHANGED_MIND = 'changed_mind';
+    case WRONG_INPUT = 'wrong_input';
 
     public function label(): string
     {
@@ -18,6 +20,8 @@ enum CancelReason: string
             self::WRONG_ADDRESS => 'Alamat tidak ditemukan / salah',
             self::VEHICLE_ISSUE => 'Kendala kendaraan',
             self::OTHER => 'Lainnya',
+            self::CHANGED_MIND => 'Berubah pikiran',
+            self::WRONG_INPUT => 'Salah input data (berat/kategori/alamat)',
         };
     }
 
@@ -26,6 +30,14 @@ enum CancelReason: string
         return array_map(
             fn (self $r) => ['value' => $r->value, 'label' => $r->label()],
             self::cases()
+        );
+    }
+    
+    public static function consumerOptions(): array
+    {
+        return array_map(
+            fn (self $r) => ['value' => $r->value, 'label' => $r->label()],
+            [self::CHANGED_MIND, self::WRONG_INPUT, self::OTHER]
         );
     }
 }

@@ -37,8 +37,8 @@ class DemoKurirSeeder extends Seeder
         $kurir->courierProfile()->updateOrCreate([], [
             'availability' => 'available',
             'max_capacity_kg' => 50,
-            'last_latitude' => -6.1950000,
-            'last_longitude' => 106.8300000,
+            'last_latitude' => -6.93974,
+            'last_longitude' => 107.72489,
             'last_location_at' => now(),
         ]);
 
@@ -55,7 +55,7 @@ class DemoKurirSeeder extends Seeder
         );
 
         $spots = [
-            ['Jl. Mawar No. 12A, ...', -6.1950, 106.8300, 4000, 9, '...'],
+            ['Jl. Raya Cinunuk No.160, Cinunuk, Kec. Cileunyi, Kabupaten Bandung, Jawa Barat 40624, ...', -6.937410750481993, 107.73092384070233, 4000, 9, '...'],
             ['Jl. Cikini Raya No. 8, ...', -6.1890, 106.8380, 3500, 9, null],
             ['Jl. Salemba Raya No. 21, ...', -6.1960, 106.8500, 5200, 13, '...'],
         ];

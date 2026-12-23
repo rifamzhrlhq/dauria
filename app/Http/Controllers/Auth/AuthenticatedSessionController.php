@@ -78,20 +78,15 @@ class AuthenticatedSessionController extends Controller
         $role = $user?->role instanceof \App\Enums\UserRole
             ? $user->role->value
             : (string) $user?->role;
-            
-        // \Log::info('LOGOUT CHECK', [
-        //     'user_id' => $user?->id,
-        //     'role' => $user?->role instanceof \App\Enums\UserRole
-        //         ? $user->role->value
-        //         : (string) $user?->role,
-        //     'active_tasks' => $user ? \App\Models\PickupTask::forKurir($user->id)->active()->count() : null,
-        // ]);
 
-        if (in_array($role, ['kurir'], true)) {
-            $hasActiveTasks = \App\Models\PickupTask::forKurir($user->id)->active()->exists();
+        if (in_array($role, ['kurir', 'courier'], true)) {
+            $hasActiveToday = \App\Models\PickupTask::forCourier($user->id)
+                ->active()
+                ->scheduledToday()
+                ->exists();
 
-            if ($hasActiveTasks) {
-                return back()->with('error', 'Tidak dapat logout saat ada tugas aktif.');
+            if ($hasActiveToday) {
+                return back()->with('error', 'Tidak dapat logout saat ada tugas aktif hari ini.');
             }
         }
 
