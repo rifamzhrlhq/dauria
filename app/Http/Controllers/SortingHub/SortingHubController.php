@@ -78,6 +78,31 @@ class SortingHubController extends Controller
             'catatan_tambahan' => $request->catatan_tambahan,
         ]);
 
+        if ($formulir->textile_submission_id) {
+            $submission = \App\Models\TextileSubmission::find($formulir->textile_submission_id);
+
+            if ($submission) {
+                $beratGrams = (int) round($request->berat_aktual * 1000);
+
+                $category = \App\Models\TextileCategory::find($submission->textile_category_id);
+                $pointsPerGram = $category?->points_per_gram ?? 1.0;
+
+                $poinDidapat = (int) round($beratGrams * $pointsPerGram);
+
+                $submission->update([
+                    'status' => 'verified',
+                    'actual_weight_grams' => $beratGrams,
+                    'points_awarded' => $poinDidapat,
+                    'points_earned' => $poinDidapat,
+                ]);
+
+                if ($submission->konsumen_id) {
+                    \App\Models\ManagedAccount::where('id', $submission->konsumen_id)
+                        ->increment('points_balance', $poinDidapat);
+                }
+            }
+        }
+
         return redirect()->back()->with('success', 'Tekstil berhasil diverifikasi dan ditimbang.');
     }
 
